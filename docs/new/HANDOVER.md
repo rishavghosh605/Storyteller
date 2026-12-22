@@ -20,11 +20,14 @@ A foundation (Fraunces and Inter type, header with progress line, floating dock,
 - The Claude instruction (`claudeInstruction()` in `docs/new/js/format.js`) now REQUIRES German feelings in `[[ ]]` and 2 to 5 sound tags per sequence; each texts request ends with a reminder. The user must copy the instruction again (Workshop, Set once).
 - Unverified: real Claude output following these rules, and Supertonic really acting the tags (its public ONNX assets may not support them; the Settings > Voices tag test box exists for that).
 
-## Next task the user asked for: Grandma looks like a stick figure
-They want her more immersive and a little 3D, and may supply ChatGPT-made images like the existing picture style. Options:
-1. Ask for layered images from the user (transparent PNG or SVG): body and chair, head, eyes open and closed, mouth closed, open1, open2, "o"; hands with book and with teacup; cat. The code that animates her lives in `docs/new/js/alive.js` and the SVG in `docs/new/index.html` (`#granny`, `#head`, `#eyes`, `#mouth .m-closed/.m-open1/.m-open2/.m-o`, `.prop-tea`, `.prop-book`). Keep those ids so blinking, mouth levels, gaze, nodding and sleeping keep working.
-2. Meanwhile, add depth in SVG: soft gradients and rim light from the lamp, contact shadow under the chair, subtle parallax on pointer movement (alive.js already has pointer depth), a warm light falloff over her.
-Ask the user which they prefer before replacing artwork.
+## Painted Grandma (built)
+She is now a ChatGPT picture, `docs/new/art/base.webp`, with small patches over the eyes and mouth. `tools/grandma-art.py` cuts them; `#eyes` and `#mouth .m-*` keep blinking, mouth levels and sleeping working. The cat and teacup are still drawn SVG. Painted eyes do not glance around or lift brows, and head moves are small leans of the whole picture.
+
+Only the base picture is in use: the blink and the three open mouths are painted by the script. Made in ChatGPT but not yet downloaded: eyes closed and mouth slightly open (chat "Create grandmother portrait image"). Still to generate (free image limit): mouth wide open, round "o", teacup instead of book, sleeping grey tabby cat.
+
+To finish, run
+`python3 tools/grandma-art.py base.png --blink closed.png --talk open.png [--wide wide.png] [--o o.png]`
+and look at all the faces. A new teacup or cat picture also needs its own layer in `index.html`.
 
 ## Other open ideas
 Gemini TTS as an optional English voice (needs a key, free limits unconfirmed); a pacing setting for pauses (fixed waits in `docs/new/js/story.js`); pre-rendered audio if a cloud voice wins the user's listening test.
