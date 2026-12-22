@@ -241,7 +241,7 @@ async function renderContents(el) {
   const goHere = () => { const d = el.querySelector('.toc-fold.here'); if (!d) return; d.open = true; setTimeout(() => (d.querySelector('.toc-row.now') || d).scrollIntoView({ block: 'center', behavior: 'smooth' }), 60); };
   if ($('#toc-here')) $('#toc-here').onclick = goHere;
   if ($('#toc-all')) $('#toc-all').onclick = () => { const openAll = tocOpen.keys.size < groups.length; el.querySelectorAll('.toc-fold').forEach(d => { d.open = openAll; }); };
-  if (shownTab !== 'contents') requestAnimationFrame(() => el.querySelector('.toc-row.now')?.scrollIntoView({ block: 'center' }));
+  if (shownTab !== 'contents') requestAnimationFrame(() => el.querySelector('.toc-row.now')?.scrollIntoView({ block: 'nearest' }));
 }
 
 // ---------- Books ----------
@@ -457,7 +457,7 @@ async function renderTexts(el) {
   const noPic = withText.filter(s => !s.prompt).length;
   el.innerHTML = `<h2>New pages for “${esc(j.title)}”</h2>
     <p class="hint">${withText.length} parts are prepared, ${untold} of them not told yet. Pages prepared: ${Math.max(0, (j.cursor?.page || 1) - 1)}${j.pages ? ' of ' + j.pages : ''}.</p>
-    ${noPic ? `<div class="note info">${noPic === 1 ? '1 part has' : noPic + ' parts have'} texts but no picture prompt yet. The texts file does not contain pictures. <button class="btn" id="tx-to-pics">Go to Make pictures</button></div>` : ''}
+    ${noPic ? `<div class="note info">${noPic === 1 ? '1 part has' : noPic + ' parts have'} texts but no picture prompt yet. The texts file does not contain pictures. <button class="btn" id="tx-to-pics">Go to Pictures</button></div>` : ''}
     <div class="step"><h3><span class="num">1</span>Ask Claude for the next pages</h3>
       <div class="row">
         <label>Sequence size <select id="tx-size">${Object.entries(SIZES).map(([k, v]) => `<option value="${k}" ${j.size === k ? 'selected' : ''}>${v.label}</option>`).join('')}</select></label>
@@ -609,7 +609,7 @@ async function renderImages(el) {
       <div class="cap"><b>${n}.</b> ${esc(s?.title?.en || '')}</div>
       <div class="row"><label class="btn"><input type="file" accept="image/*" hidden data-replace>Replace</label><button class="btn" data-paste>Paste</button><button class="btn danger" data-del>Delete</button></div></div>`);
   }
-  el.innerHTML = `<h2>Saved pictures for “${esc(j.title)}”</h2><p class="hint">${paths.length} saved. To add pictures, open <b>Make pictures</b>.</p><div class="grid">${tiles.join('') || '<p>No pictures saved yet.</p>'}</div>`;
+  el.innerHTML = `<h2>Saved pictures for “${esc(j.title)}”</h2><p class="hint">${paths.length} saved. To add pictures, open the <b>Pictures</b> tab.</p><div class="grid">${tiles.join('') || '<p>No pictures saved yet.</p>'}</div>`;
   el.querySelectorAll('.tile').forEach(t => {
     const n = +t.dataset.n;
     t.querySelector('img').onclick = () => { const lb = $('#lightbox'); lb.querySelector('img').src = t.querySelector('img').src; lb.hidden = false; };

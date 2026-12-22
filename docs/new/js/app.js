@@ -699,6 +699,7 @@ function updateTop() {
   }
   // With no book yet, the two ways to begin are right there.
   $('#wake-alt').hidden = !!j; $('#wake-hint').hidden = !j;
+  body.classList.toggle('nobook', !j);
 }
 function updateControls() {
   cfg = store.settings();

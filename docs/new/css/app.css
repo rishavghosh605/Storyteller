@@ -915,3 +915,6 @@ body[data-text="l"] .tx-col p, body[data-text="l"] .tx-cell p { font-size: 23px;
   #tabs { padding-top: 18px; touch-action: none; }
 }
 button:active:not(:disabled), label.btn:active { scale: .97; }
+#more-tray.tray { background: rgba(36,24,34,.97); }
+/* before there is a book there is nothing to prepare or look at */
+body.nobook #btn-workshop, body.nobook #btn-images { display: none; }
