@@ -21,13 +21,7 @@ A foundation (Fraunces and Inter type, header with progress line, floating dock,
 - Unverified: real Claude output following these rules, and Supertonic really acting the tags (its public ONNX assets may not support them; the Settings > Voices tag test box exists for that).
 
 ## Painted Grandma (built)
-She is now a ChatGPT picture, `docs/new/art/base.webp`, with small patches over the eyes and mouth. `tools/grandma-art.py` cuts them; `#eyes` and `#mouth .m-*` keep blinking, mouth levels and sleeping working. The cat and teacup are still drawn SVG. Painted eyes do not glance around or lift brows, and head moves are small leans of the whole picture.
-
-In use from ChatGPT (chat "Create grandmother portrait image"): base, eyes closed, mouth slightly open. The wide and "o" mouths are reshaped from the open one. The edits come with a checkerboard painted in instead of transparency, which is fine because only the eyes and mouth are taken from them. Never generated (free image limit): mouth wide open, round "oh", teacup instead of book, sleeping grey tabby cat.
-
-To add new pictures, run
-`python3 tools/grandma-art.py base.png --blink closed.png --talk open.png [--wide wide.png] [--o o.png]`
-and look at all the faces. A new teacup or cat picture also needs its own layer in `index.html`.
+She and the cat are ChatGPT pictures in `docs/new/art/`: `base`, patches for the eyes and four mouths, `tea` (hands and cup, shown in the tea room) and `cat`. `tools/grandma-art.py` cuts them all from the source PNGs, which are in the user's Downloads and not in the repo. It aligns each edit to the base, and keys out the green on the cat. `#eyes` and `#mouth .m-*` keep blinking, mouth levels and sleeping working. Painted eyes do not glance around or lift brows, head moves are small leans of the whole picture, and the cat lifts a little instead of opening its eyes. Nothing else needs generating.
 
 ## Other open ideas
 Gemini TTS as an optional English voice (needs a key, free limits unconfirmed); a pacing setting for pauses (fixed waits in `docs/new/js/story.js`); pre-rendered audio if a cloud voice wins the user's listening test.

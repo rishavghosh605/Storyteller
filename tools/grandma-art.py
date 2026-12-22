@@ -2,7 +2,7 @@
 """(The /new route.) Cuts Grandma's layers for docs/new/art/ from 1024x1536 transparent PNGs.
 
   python3 tools/grandma-art.py base.png                              # only the base: blink and mouths are painted
-  python3 tools/grandma-art.py base.png --blink closed.png --talk open.png [--wide w.png] [--o o.png]
+  python3 tools/grandma-art.py base.png --blink closed.png --talk open.png [--wide w.png] [--o o.png] [--tea tea.png] [--cat cat.png]
 
 Without --wide or --o, those mouths are reshaped from the --talk picture. Each extra picture is aligned to the base on the face, and only the eyes or mouth are taken from it.
 Needs: pillow, numpy, opencv-python-headless.
@@ -14,6 +14,7 @@ from PIL import Image
 OUT = pathlib.Path(__file__).resolve().parent.parent / 'docs/new/art'
 # Boxes in base-image pixels (x, y, w, h). index.html places the patches at the same numbers.
 EYES, MOUTH = (424, 236, 176, 74), (448, 328, 100, 68)
+TEA = (230, 500, 570, 440)
 
 def load(p):
     a = np.array(Image.open(p).convert('RGBA'))
@@ -92,9 +93,38 @@ def reshape(img, sx, sy, rx=46, centre=(498, 364)):
     my = cy + (ys-cy) / (1 + (sy-1)*g)
     return cv2.remap(img, mx.astype(np.float32), my.astype(np.float32), cv2.INTER_CUBIC)
 
+def match_colour(base, other, spots):
+    """Shift the edit's colour to the base's, judged on the skin just around the patch, so no edge shows."""
+    ring = (ellipses(base.shape[:2], spots, 14) > 127) & ~(ellipses(base.shape[:2], spots, 6) > 127)
+    d = np.median(base[ring][:, :3].astype(float) - other[ring][:, :3].astype(float), axis=0)
+    out = other.copy(); out[..., :3] = np.clip(other[..., :3] + d, 0, 255).astype(np.uint8)
+    return out
+
+def tea_patch(base, tea):
+    """Only the hands, cup and the shawl around them, feathered into the base picture."""
+    x, y, w, h = TEA
+    soft = np.zeros((h, w), np.uint8); soft[24:-24, 24:-24] = 255
+    out = tea[y:y+h, x:x+w].copy()
+    out[..., 3] = np.minimum(base[y:y+h, x:x+w, 3], cv2.GaussianBlur(soft, (0, 0), 9))
+    Image.fromarray(out).save(OUT / 'tea.webp', quality=90, method=6)
+
+def cat_cutout(path):
+    """Key out the green, trim, and keep it small."""
+    a = np.array(Image.open(path).convert('RGB')).astype(float)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    other = np.maximum(r, b)
+    alpha = np.clip(1 - (g - other - 20) / 90, 0, 1)
+    alpha = cv2.erode(alpha, np.ones((3, 3)))
+    a[..., 1] = np.minimum(g, other * 1.02)   # no green fringe
+    im = Image.fromarray(np.dstack([a, alpha * 255]).astype(np.uint8))
+    im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 30 else 0).getbbox())
+    im = im.resize((460, round(460 * im.height / im.width)), Image.LANCZOS)
+    print('  cat', im.size)
+    im.save(OUT / 'cat.webp', quality=90, method=6)
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('base'); [ap.add_argument(f) for f in ('--blink', '--talk', '--wide', '--o')]
+    ap.add_argument('base'); [ap.add_argument(f) for f in ('--blink', '--talk', '--wide', '--o', '--tea', '--cat')]
     args = ap.parse_args(); OUT.mkdir(parents=True, exist_ok=True)
     base = load(args.base)
     Image.fromarray(base).save(OUT / 'base.webp', quality=88, method=6)
@@ -104,7 +134,9 @@ def main():
     talk = align(base, load(args.talk)) if args.talk else None
     for name, pic, rx, ry, sx, sy in (('mouth-open1', None, 23, 8, 1, 1), ('mouth-open2', args.wide, 24, 15, 1.04, 1.6), ('mouth-o', args.o, 13, 13, .82, 1.3)):
         made = lambda: open_mouth(base, rx, ry) if talk is None else reshape(talk, sx, sy, 46 if sx >= 1 else 52)
-        patch(edit(pic, made), MOUTH, name, MOUTH_SPOTS)
+        patch(match_colour(base, align(base, load(pic)), MOUTH_SPOTS) if pic else made(), MOUTH, name, MOUTH_SPOTS)
+    if args.tea: tea_patch(base, align(base, load(args.tea)))
+    if args.cat: cat_cutout(args.cat)
     for f in sorted(OUT.glob('*.webp')): print(f'{f.name:22} {f.stat().st_size//1024} KB')
 
 main()

@@ -814,5 +814,7 @@ body.asleep #head { transform: rotate(1.2deg) translateY(2px); }
 #eyes .eye { opacity: 0; }
 #eyes.blink .eye { opacity: 1; transform: none; }
 body.asleep #eyes .eye { opacity: 1; transition: opacity 1.4s ease .6s; }
-/* the drawn cat and cup sit beside a painted figure: warm them and give them a soft shadow */
-#grandma .cat, #grandma .cup { filter: sepia(.28) saturate(1.15) drop-shadow(0 3px 2px rgba(40, 8, 12, .55)); }
+/* the painted cat rests on the armrest; when it stirs it lifts a little */
+#grandma .cat { filter: drop-shadow(0 3px 2px rgba(40, 8, 12, .5)); }
+.cat-lift { transform-box: fill-box; transform-origin: 80% 100%; transition: transform .6s ease; }
+#grandma.cat-awake .cat-lift { transform: rotate(3deg) scale(1.02, 1.06); }

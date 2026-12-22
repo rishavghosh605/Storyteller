@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=dbfbcf8d62">
+<link rel="stylesheet" href="css/app.css?v=97af9bda26">
 </head>
 <body class="room-story asleep">
 
@@ -83,6 +83,10 @@
         <!-- the painted picture and its small patches (tools/grandma-art.py), in picture pixels -->
         <g id="head"><g class="breath"><g transform="translate(53.33 0) scale(.286458)">
           <image href="art/base.webp" x="0" y="0" width="1024" height="1536"/>
+          <!-- tea room: her hands with the cup instead of the book, and a little steam -->
+          <g class="prop-tea"><image href="art/tea.webp" x="230" y="500" width="570" height="440"/>
+            <g class="steam" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".5"><path d="M486 640q-12-22 0-40q12-18 0-36"/><path d="M522 636q-12-22 0-40q12-18 0-40"/></g>
+          </g>
           <g id="eyes" data-still="1"><image class="eye" href="art/eyes-closed.webp" x="424" y="236" width="176" height="74"/></g>
           <g id="mouth">
             <image class="m-closed" href="art/mouth-closed.webp" x="448" y="328" width="100" height="68"/>
@@ -91,35 +95,8 @@
             <image class="m-o" href="art/mouth-o.webp" x="448" y="328" width="100" height="68"/>
           </g>
         </g></g></g>
-        <!-- tea room: a cup on the right armrest -->
-        <g class="prop-tea"><g transform="translate(312 236) scale(.6) translate(-206 -413)">
-          <g class="cup">
-          <ellipse cx="200" cy="408" rx="46" ry="9" fill="#fbf6ee"/>
-          <path d="M168 366 H232 Q232 404 200 406 Q168 404 168 366Z" fill="#fff"/>
-          <path d="M168 372 H232" stroke="#d98c7a" stroke-width="4"/>
-          <path d="M232 374 Q252 376 248 390 Q244 400 228 396" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
-          <ellipse cx="200" cy="367" rx="32" ry="5" fill="#b9793f"/>
-          <g class="steam" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"><path d="M188 352 q-6 -10 0 -18 q6 -8 0 -16"/><path d="M204 350 q-6 -10 0 -18 q6 -8 0 -18"/><path d="M218 354 q-5 -9 0 -16 q5 -7 0 -14"/></g>
-          </g>
-        </g></g>
-        <!-- the cat, on the left armrest -->
-        <g transform="translate(93 240) scale(.82) translate(-83 -322)">
-        <!-- her cat, asleep on the armrest -->
-        <g class="cat">
-          <path class="cat-tail" d="M52 316 Q30 318 34 302 Q38 290 52 296" fill="none" stroke="#8a8590" stroke-width="9" stroke-linecap="round"/>
-          <g class="cat-body"><ellipse cx="80" cy="306" rx="34" ry="17" fill="#9a95a1"/>
-            <path d="M62 294 q4 8 0 16 M74 291 q4 9 0 18 M86 292 q4 8 0 17" fill="none" stroke="#7d7884" stroke-width="3" stroke-linecap="round" opacity=".7"/></g>
-          <g class="cat-head">
-            <path class="cat-ear" d="M94 292 L96 276 L106 288Z" fill="#9a95a1"/><path class="cat-ear ear2" d="M110 288 L120 277 L121 293Z" fill="#9a95a1"/>
-            <ellipse cx="108" cy="300" rx="15" ry="12" fill="#a39eaa"/>
-            <path class="cat-closed" d="M100 300 q4 3 7 0 M111 300 q4 3 7 0" fill="none" stroke="#3a2a35" stroke-width="1.800" stroke-linecap="round"/>
-            <g class="cat-open"><ellipse cx="103.500" cy="299" rx="3" ry="3.400" fill="#d9c25a"/><ellipse cx="114.500" cy="299" rx="3" ry="3.400" fill="#d9c25a"/><ellipse cx="103.500" cy="299" rx="1" ry="2.800" fill="#2a2030"/><ellipse cx="114.500" cy="299" rx="1" ry="2.800" fill="#2a2030"/></g>
-            <path d="M107.500 304 l1.500 1.800 l1.500 -1.800Z" fill="#d98c7a"/>
-            <path d="M96 305 h-9 M96 308 l-8 3 M122 305 h9 M122 308 l8 3" stroke="#e9e4ec" stroke-width="1" stroke-linecap="round" opacity=".8"/>
-          </g>
-          <ellipse cx="96" cy="318" rx="9" ry="5" fill="#a39eaa"/>
-        </g>
-        </g>
+        <!-- the cat, asleep on the left armrest -->
+        <g class="cat"><g class="cat-lift"><image class="cat-body" href="art/cat.webp" x="54" y="185" width="80" height="42.4"/></g></g>
         <g class="zzz" fill="#f6e7c8" font-family="Georgia,serif" font-style="italic"><text x="268" y="120" font-size="22">z</text><text x="286" y="98" font-size="28">z</text><text x="308" y="70" font-size="34">z</text></g>
       </g>
     </svg>
