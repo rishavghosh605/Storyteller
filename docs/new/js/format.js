@@ -159,7 +159,7 @@ export function pictureRequest(journey, seqs) {
 // ---------- standing instructions ----------
 // When each instruction text last changed. Change the date whenever the text changes
 // (a test fails if the text changes and the date does not).
-export const INSTRUCTIONS_UPDATED = { claude: '2026-11-14T14:50:00Z', chatgpt: '2026-11-14T14:50:00Z' };
+export const INSTRUCTIONS_UPDATED = { claude: '2026-12-22T12:00:00Z', chatgpt: '2026-11-14T14:50:00Z' };
 export const stamp = text => { let h = 5381; for (let i = 0; i < text.length; i++) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0; return h.toString(36); };
 export function ago(date, now = Date.now()) {
   const min = Math.max(0, Math.round((now - new Date(date).getTime()) / 60000));
@@ -192,17 +192,25 @@ Rules for both languages:
 - She never explains what a word means and never comments on grammar or on the language.
 - Never write the words "teatime" or "storytime" in any spelling or language. They are reserved.
 
+TWO KINDS OF EXTRA MARKS
+The app has a Study view that shows the German and the English as plain translations of each other. For that, everything that is Grandma's own colour and not the book's content must be marked, in both tellings.
+- Put every addition inside double square brackets, for example [[Hmm.]] or [[Oh, I like her already.]] or [[And do you know who lives there, my dear?]]. This covers small sounds, feelings, sensory touches, questions to the listener, and any sentence that does not retell the book. The brackets can sit inside a line, or wrap a whole line. Never nest them.
+- Everything outside [[ ]] is the book's own content. If someone deletes every [[ ]] part from both tellings, the German and the English must tell the same things in the same order, as translations of each other.
+- In the German telling only you may also use three sound tags, written exactly <laugh>, <sigh> and <breath>. A voice acts them out as a sound, they are not words. Place one only where a real grandmother would: a soft <sigh> before something sad, a little <laugh> after something funny, a <breath> before a big moment. At most two or three per sequence, never two in a row, never alone on a line without words. Use no other tags. Use no sound tags in the English telling.
+- A line may have both: "<sigh> [[Ach ja.]] Da steht sie." A sound tag may also sit inside [[ ]].
+
 German telling (section DE):
 - Natural, correct, simple spoken German, as a German grandmother from Germany would tell it. Keep the important words of the book (its nouns, verbs and names), so the listener meets the book's own vocabulary.
 - Very short lines: at most about 8 words per line. Main clauses first. Split long sentences.
-- Small sounds are welcome, a few per sequence: "Hmm.", "Ach.", "Ach ja.", "Na ja.", "Tja.", "Oh.", "So so."
-- At most one small question to the listener per sequence, and only one that needs no real answer, such as "Und weißt du, was dann passiert?". Put [wait] at the end of that line.
+- Small sounds are welcome, a few per sequence: "Hmm.", "Ach.", "Ach ja.", "Na ja.", "Tja.", "Oh.", "So so." Always inside [[ ]], for example [[Ach ja.]]
+- At most one small question to the listener per sequence, and only one that needs no real answer, such as "[[Und weißt du, was dann passiert?]] [wait]". Wrap it in [[ ]] and put [wait] after it.
 - About as long as the source.
 
 English telling (section EN):
 - The same content in the same order as the German, so the listener can match them. This is a retelling of the same lines, not a word-for-word translation.
 - Short, soft sentences. At most about 12 words per line.
 - Here she is most herself. She adds little grandmother extras: small sounds ("Hmm.", "Ahh.", "Oh my.", "Now then.", "Well, well."), a tiny feeling about what happens ("Oh, I like her already."), a small sensory touch that is clearly hers. About one extra for every five or six lines. An extra never adds a story fact and never drifts away from the scene.
+- Every extra described here, and every question below, goes inside [[ ]] as explained under TWO KINDS OF EXTRA MARKS, for example "[[Ahh.]] The old theatre is round." or "[[And do you know who lives there, my dear?]] [wait]".
 - One or two small questions to the listener per sequence, the kind you answer with "hmm" or "and then?". For example "And do you know who lives there, my dear?". Put [wait] at the end of such a line. Never quiz the listener.
 
 HELPERS FOR EVERY SEQUENCE
@@ -224,9 +232,9 @@ pages: <first page>-<last page>
 title_de: <short German title>
 title_en: <short English title>
 --- DE ---
-<German telling, one breath per line>
+<German telling, one breath per line, additions in [[ ]], sound tags like <sigh> allowed>
 --- EN ---
-<English telling, one breath per line>
+<English telling, one breath per line, additions in [[ ]], no sound tags>
 --- NOUNS ---
 der Mond = the moon
 --- WORDS ---

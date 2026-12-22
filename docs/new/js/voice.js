@@ -1,3 +1,4 @@
+import { forEye, unmark } from './markup.js';
 // Grandma's voice. Uses the voices built into the browser and device (free, no key).
 // Speaks one breath at a time and reports each word as it is spoken, so the
 // speech cloud can type along. If a device gives no word events, timing is estimated.
@@ -77,11 +78,11 @@ const SAY = {
   de: [[/\bM+m+h?\b/g, 'Hm'], [/\bH+m+m+\b/g, 'Hm'], [/\bA+h+h\b/g, 'Ah']],
 };
 export function sayable(text, lang) {
-  let t = text.replace(/\[[^\]]*\]/g, ' ').replace(/[«»„“”]/g, '"').replace(/\s+/g, ' ').trim();
+  let t = unmark(text).replace(/\[[^\]]*\]/g, ' ').replace(/[«»„“”]/g, '"').replace(/\s+/g, ' ').trim();
   for (const [re, to] of SAY[lang.slice(0, 2)] || []) t = t.replace(re, to);
   return t;
 }
-export const displayWords = text => text.replace(/\[[^\]]*\]/g, ' ').split(/\s+/).filter(Boolean);
+export const displayWords = text => forEye(text).replace(/\[[^\]]*\]/g, ' ').split(/\s+/).filter(Boolean);
 
 let token = 0;
 let active = null; // finishes the breath that is being spoken right now

@@ -1,6 +1,7 @@
 // The stage: grandma, her speech cloud, the picture, the two rooms and the controls.
 import * as store from './store.js';
 import * as voice from './voice.js';
+import * as M from './markup.js';
 import { Ears, understand, earsSupported } from './ears.js';
 import { StoryRoom, GLUE } from './story.js';
 import * as tea from './tea.js';
@@ -121,9 +122,9 @@ async function say(text, lang, meta = {}) {
   cfg = store.settings();
   renderCloud(voice.displayWords(text), lang, meta);
   markTexts(meta, lang);
-  S.speaking = true; S.speakingText = text;
+  S.speaking = true; S.speakingText = M.forEye(text);
   body.classList.add('speaking'); body.classList.remove('listening');
-  alive.spoke(text, meta);
+  alive.spoke(M.forEye(text), meta);
   // While she tells the story, the picture is the stage and she sits small beside it.
   // When she speaks to me directly, she comes forward again.
   if (meta.seq) body.classList.toggle('stage-picture', !!S.hasPicture);
@@ -133,7 +134,7 @@ async function say(text, lang, meta = {}) {
   const parts = meta.seq ? [text] : voice.sentences(text);
   let r = 'end', offset = 0;
   for (let k = 0; k < parts.length; k++) {
-    const part = parts[k];
+    const part = heard(parts[k], lang);
     const base = offset;
     const voiceName = de ? cfg.voiceDe : cfg.voiceEn;
     const slow = de && (cfg.slowDe || meta.slow);
@@ -175,12 +176,17 @@ function silentNote(lang) {
   toast(has ? 'No sound came out. Tap the page once, then check the volume.' : `This device has no ${lang === 'de' ? 'German' : 'English'} voice, so I show the words without sound. See Settings.`, 6000);
 }
 // With a neural voice, coming lines are made while the current one plays, so there is no gap.
+// What the voice is given: Supertonic acts the sound tags; every other voice must not read them aloud.
+function heard(text, lang) {
+  const n = neural.parse(lang === 'de' ? cfg.voiceDe : cfg.voiceEn);
+  return M.forVoice(text, !!(n && n.engine === 'supertonic' && neural.ENGINES[n.engine].lang === lang));
+}
 function prepare(text, lang) {
   if (!text) return;
   const n = neural.parse(lang === 'de' ? cfg.voiceDe : cfg.voiceEn);
   if (!n || neural.ENGINES[n.engine].lang !== lang) return;
   const rate = lang === 'de' ? cfg.rateDe * (cfg.slowDe ? 0.72 : 1) : cfg.rateEn;
-  try { neural.prepare(text, { ...n, rate }); } catch { /* she will make it when needed */ }
+  try { neural.prepare(heard(text, lang), { ...n, rate }); } catch { /* she will make it when needed */ }
 }
 // Start loading the chosen neural voices, so they are ready by the time she speaks.
 function warmVoices() {
@@ -504,7 +510,12 @@ function openTexts() {
 }
 function closeTexts() { $('#texts').hidden = true; updateControls(); }
 function wordsHTML(line, lang) {
-  return voice.displayWords(line).map(w => `<span class="w" data-lang="${lang}">${esc(w)}</span>`).join(' ');
+  return M.pieces(line, cfg.study).map(p => p.sfx ? `<em class="sfx">${esc(p.sfx)}</em>` : `<span class="w" data-lang="${lang}">${esc(p.w)}</span>`).join(' ');
+}
+function syncStudy() {
+  const on = !!cfg.study, b = $('#tx-study');
+  if (b) { b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); }
+  $('#tx-note').hidden = !on; $('#texts').classList.toggle('study', on);
 }
 function renderTexts() {
   if ($('#texts').hidden) return;
@@ -524,7 +535,8 @@ function renderTexts() {
   const first = story.order(seq)[0];
   const sides = cfg.swapSides ? ['en', 'de'] : ['de', 'en'];
   bodyEl.innerHTML = sides.map(lang => `<div class="tx-col" data-lang="${lang}"><h3>${lang === 'de' ? 'Deutsch' : 'English'}<em>${first === lang ? 'told first' : 'told second'}</em></h3>${
-    seq[lang].map((l, k) => l ? `<p data-i="${k}">${wordsHTML(l, lang)}</p>` : '<p class="gap"></p>').join('')}</div>`).join('');
+    seq[lang].map((l, k) => !l ? '<p class="gap"></p>' : (cfg.study && !M.forStudy(l)) ? '' : `<p data-i="${k}">${wordsHTML(l, lang)}</p>`).join('')}</div>`).join('');
+  syncStudy();
   bodyEl.dataset.n = seq.n;
   if (S.nowLine && S.nowLine.n === seq.n) markNow(S.nowLine.lang, S.nowLine.i);
 }
@@ -583,7 +595,7 @@ function soundVocab() {
   const cur = story.index(story.p.seq);
   const heard = story.seqs.slice(0, cur < 0 ? story.seqs.length : cur + 1);
   const freq = new Map();
-  for (const sq of heard) for (const line of sq.de || []) for (const t of line.toLowerCase().match(/\p{L}+/gu) || []) freq.set(t, (freq.get(t) || 0) + 1);
+  for (const sq of heard) for (const line of sq.de || []) for (const t of M.forStudy(line).toLowerCase().match(/\p{L}+/gu) || []) freq.set(t, (freq.get(t) || 0) + 1);
   const out = new Map();
   const add = (word, en, n, noun) => {
     word = (word || '').trim().replace(/^(der|die|das|ein|eine)\s+/i, '');
@@ -757,6 +769,7 @@ function wire() {
   $('#btn-mic').onclick = () => setMic(!(cfg.mic && ears.on));
   $('#btn-cloud').onclick = () => { cfg = store.saveSettings({ cloud: !cfg.cloud }); updateControls(); };
   $('#btn-meanings').onclick = () => { cfg = store.saveSettings({ meanings: !cfg.meanings }); updateControls(); toast(cfg.meanings ? 'Tap any word to see what it means.' : 'Word meanings are off.'); };
+  $('#tx-study').onclick = () => { cfg = store.saveSettings({ study: !cfg.study }); renderTexts(); };
   $('#btn-texts').onclick = () => ($('#texts').hidden ? openTexts() : closeTexts());
   $('#btn-books').onclick = () => openSheet('books');
   $('#btn-workshop').onclick = () => openSheet('texts');

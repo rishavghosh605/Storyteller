@@ -605,3 +605,8 @@ body.asleep .toast { display: none; }
   .ctl.room { min-width: 50px; }
   #tea-form { flex: 1 1 auto; min-width: 0; }
 }
+
+/* ---- study view ---- */
+.sfx { font: italic 400 .82em var(--serif); color: #9a7d4f; background: rgba(184,137,59,.13); border-radius: 999px; padding: 1px 8px; margin: 0 2px; white-space: nowrap; }
+.tx-note { margin: 0; padding: 8px 18px; font: 500 12.5px/1.4 var(--sans); color: #8a6a2c; background: rgba(226,178,95,.16); border-bottom: 1px solid var(--gold-line); }
+#tx-study.on { background: var(--gold); color: #2f1d10; border-color: transparent; }

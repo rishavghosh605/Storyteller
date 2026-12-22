@@ -363,9 +363,9 @@ async function renderBooks(el) {
   $('#bk-sample').onclick = async () => {
     try {
       const get = async p => { const r = await fetch(p); if (!r.ok) throw new Error(p); return r; };
-      const texts = await (await get('../samples/momo-texts-001-003.md')).text();
-      const pics = await (await get('../samples/momo-pictures-001-003.md')).text();
-      const svg = await (await get('../samples/momo-0001.svg')).blob();
+      const texts = await (await get('samples/momo-texts-001-003.md')).text();
+      const pics = await (await get('samples/momo-pictures-001-003.md')).text();
+      const svg = await (await get('samples/momo-0001.svg')).blob();
       if (!(await store.journey('momo'))) await store.saveJourney({ id: 'momo', title: 'Momo', author: 'Michael Ende', size: 'page2', startLang: '', created: Date.now(), pages: 682, cursor: { page: 1, i: 0 } });
       await ctx.selectJourney('momo');
       await importBatch(parseBatch(texts), texts);
