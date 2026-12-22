@@ -23,6 +23,8 @@ A foundation (Fraunces and Inter type, header with progress line, floating dock,
 ## Painted Grandma (built)
 She and the cat are ChatGPT pictures in `docs/new/art/`: `base`, patches for the eyes and four mouths, `tea` (hands and cup, shown in the tea room) and `cat`. `tools/grandma-art.py` cuts them all from the source PNGs, which are in the user's Downloads and not in the repo. It aligns each edit to the base, and keys out the green on the cat. `#eyes` and `#mouth .m-*` keep blinking, mouth levels and sleeping working. Painted eyes do not glance around or lift brows, head moves are small leans of the whole picture, and the cat lifts a little instead of opening its eyes. Nothing else needs generating.
 
+Painted floor: `art/floor.webp` (bare boards, the strip below the rug) and `art/rug.webp` (the rug, cut out) both come from the user's "Warm Braided Rug on Wooden Floor.png". They are used by `.floor` and `.rug` in css/app.css.
+
 ## Other open ideas
 Gemini TTS as an optional English voice (needs a key, free limits unconfirmed); a pacing setting for pauses (fixed waits in `docs/new/js/story.js`); pre-rendered audio if a cloud voice wins the user's listening test.
 
