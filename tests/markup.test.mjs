@@ -63,3 +63,10 @@ test('a batch is checked for broken or missing marks, and lists are cleaned', ()
   const plain = parseBatch(head + '--- DE ---\nAch.\n--- EN ---\nAh.\n');
   assert.ok(plain.warnings.some(w => w.includes('no [[ ]] marks')));
 });
+test('the current app at / also reads the marks cleanly', async () => {
+  const v = await import('../docs/js/voice.js'), f = await import('../docs/js/format.js');
+  assert.deepEqual(v.displayWords('[[Ach ja.]] <sigh> Wir.'), ['Ach', 'ja.', 'Wir.']);
+  assert.equal(v.sayable('[[Ach ja.]] Wir.', 'de'), v.sayable('Ach ja. Wir.', 'de'));
+  const r = f.parseBatch(readFileSync(new URL('../docs/new/samples/momo-texts-001-003.md', import.meta.url), 'utf8'));
+  assert.deepEqual(r.warnings, []);
+});

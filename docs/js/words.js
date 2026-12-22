@@ -1,3 +1,4 @@
+import { forStudy, forEye } from './markup.js';
 // Word meanings. First the word list that came with the sequence (it fits the context
 // and works offline), then the lists of the other sequences. If the word is in none of
 // them, the matching line of the other language is shown, so I can work it out from context.
@@ -34,7 +35,8 @@ export async function lookup(raw, lang, seq, allSeqs = []) {
 // but the English one has a few extra lines, so the place is found by proportion.
 export function matchingLine(seq, lang, i) {
   const other = lang === 'de' ? 'en' : 'de';
-  const from = seq?.[lang] || [], to = seq?.[other] || [];
+  const clean = ls => (ls || []).map(l => (l ? forStudy(l) || forEye(l) : ''));
+  const from = clean(seq?.[lang]), to = clean(seq?.[other]);
   if (!from[i] || !to.some(Boolean)) return '';
   const blocks = lines => { const out = [[]]; lines.forEach((l, k) => { if (l) out[out.length - 1].push(k); else if (out[out.length - 1].length) out.push([]); }); return out.filter(b => b.length); };
   const A = blocks(from), B = blocks(to);

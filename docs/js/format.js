@@ -1,3 +1,4 @@
+import { forEye } from './markup.js';
 // The batch file format, the requests the app writes for Claude,
 // and the standing instructions for Claude and ChatGPT.
 // Pure functions: no browser needed, so they are easy to test.
@@ -94,6 +95,12 @@ export function parseBatch(text) {
         recap: bodyLines(S.RECAP || []).filter(Boolean).join(' '),
         who: Object.fromEntries(parsePairs(S.WHO || [])),
       };
+      // Titles, recaps and word lists are only ever read, so any mark in them is removed.
+      seq.title = { de: forEye(seq.title.de), en: forEye(seq.title.en) };
+      seq.recap = forEye(seq.recap);
+      seq.nouns = seq.nouns.map(x => ({ de: forEye(x.de), en: forEye(x.en) }));
+      seq.words = Object.fromEntries(Object.entries(seq.words).map(([k, v]) => [forEye(k), forEye(v)]));
+      seq.who = Object.fromEntries(Object.entries(seq.who).map(([k, v]) => [forEye(k), forEye(v)]));
       if (!seq.de.length) res.warnings.push(`Sequence ${b.n} has no German text.`);
       if (!seq.en.length) res.warnings.push(`Sequence ${b.n} has no English text.`);
       const bad = [...seq.de, ...seq.en].find(l => /tea\s?time|story\s?time/i.test(l));
