@@ -23,9 +23,9 @@ A foundation (Fraunces and Inter type, header with progress line, floating dock,
 ## Painted Grandma (built)
 She is now a ChatGPT picture, `docs/new/art/base.webp`, with small patches over the eyes and mouth. `tools/grandma-art.py` cuts them; `#eyes` and `#mouth .m-*` keep blinking, mouth levels and sleeping working. The cat and teacup are still drawn SVG. Painted eyes do not glance around or lift brows, and head moves are small leans of the whole picture.
 
-Only the base picture is in use: the blink and the three open mouths are painted by the script. Made in ChatGPT but not yet downloaded: eyes closed and mouth slightly open (chat "Create grandmother portrait image"). Still to generate (free image limit): mouth wide open, round "o", teacup instead of book, sleeping grey tabby cat.
+In use from ChatGPT (chat "Create grandmother portrait image"): base, eyes closed, mouth slightly open. The wide and "o" mouths are reshaped from the open one. The edits come with a checkerboard painted in instead of transparency, which is fine because only the eyes and mouth are taken from them. Never generated (free image limit): mouth wide open, round "oh", teacup instead of book, sleeping grey tabby cat.
 
-To finish, run
+To add new pictures, run
 `python3 tools/grandma-art.py base.png --blink closed.png --talk open.png [--wide wide.png] [--o o.png]`
 and look at all the faces. A new teacup or cat picture also needs its own layer in `index.html`.
 

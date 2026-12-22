@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """(The /new route.) Cuts Grandma's layers for docs/new/art/ from 1024x1536 transparent PNGs.
 
-  python3 tools/grandma-art.py base.png                              # blink and mouths painted from the base
+  python3 tools/grandma-art.py base.png                              # only the base: blink and mouths are painted
   python3 tools/grandma-art.py base.png --blink closed.png --talk open.png [--wide w.png] [--o o.png]
 
-Each extra picture is aligned to the base on the face, and only the eyes or mouth are taken from it.
+Without --wide or --o, those mouths are reshaped from the --talk picture. Each extra picture is aligned to the base on the face, and only the eyes or mouth are taken from it.
 Needs: pillow, numpy, opencv-python-headless.
 """
 import argparse, pathlib
@@ -14,7 +14,6 @@ from PIL import Image
 OUT = pathlib.Path(__file__).resolve().parent.parent / 'docs/new/art'
 # Boxes in base-image pixels (x, y, w, h). index.html places the patches at the same numbers.
 EYES, MOUTH = (424, 236, 176, 74), (448, 328, 100, 68)
-FACE = (370, 150, 280, 270)
 
 def load(p):
     a = np.array(Image.open(p).convert('RGBA'))
@@ -23,15 +22,14 @@ def load(p):
     return a
 
 def align(base, other):
-    x, y, w, h = FACE
-    g = lambda a: cv2.cvtColor(a[y-60:y+h+60, x-60:x+w+60, :3], cv2.COLOR_RGB2GRAY)
-    warp = np.eye(2, 3, dtype=np.float32)
-    cc, warp = cv2.findTransformECC(g(base), g(other), warp, cv2.MOTION_AFFINE,
-                                    (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 200, 1e-6), None, 5)
-    T = np.array([[1, 0, x-60], [0, 1, y-60], [0, 0, 1]], np.float32)
-    M = (T @ np.vstack([warp, [0, 0, 1]]) @ np.linalg.inv(T))[:2]
-    print(f'  aligned: match {cc:.3f}, shift {warp[0,2]:.1f}, {warp[1,2]:.1f} px')
-    return cv2.warpAffine(other, M, (1024, 1536), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE)
+    """Match points between the two pictures and undo any shift, turn or scale ChatGPT added."""
+    sift = cv2.SIFT_create(6000)
+    (k0, d0), (k1, d1) = (sift.detectAndCompute(cv2.cvtColor(a[..., :3], cv2.COLOR_RGB2GRAY), a[..., 3]) for a in (base, other))
+    good = [p for p, q in cv2.BFMatcher().knnMatch(d0, d1, k=2) if p.distance < .75 * q.distance]
+    M, ok = cv2.estimateAffinePartial2D(np.float32([k1[p.trainIdx].pt for p in good]), np.float32([k0[p.queryIdx].pt for p in good]), ransacReprojThreshold=2)
+    c = M @ [500, 300, 1]
+    print(f'  aligned on {int(ok.sum())} points: scale {np.hypot(*M[:, 0]):.4f}, face shift {c[0]-500:.1f}, {c[1]-300:.1f} px')
+    return cv2.warpAffine(other, M, (1024, 1536), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
 
 def ellipses(shape, spots, grow=0):
     m = np.zeros(shape, np.uint8)
@@ -85,6 +83,15 @@ def open_mouth(base, rx, ry):
         l[inner > 127] = fill[inner > 127]
     return paint(inpaint(base, MOUTH_SPOTS), MOUTH, draw)
 
+def reshape(img, sx, sy, rx=46, centre=(498, 364)):
+    """Stretch or narrow a real open mouth, fading to no change on the cheeks, nose and chin."""
+    cx, cy = centre
+    ys, xs = np.mgrid[0:1536, 0:1024].astype(np.float32)
+    g = np.exp(-(((xs-cx)/rx)**6 + ((ys-cy)/24)**4))
+    mx = cx + (xs-cx) / (1 + (sx-1)*g)
+    my = cy + (ys-cy) / (1 + (sy-1)*g)
+    return cv2.remap(img, mx.astype(np.float32), my.astype(np.float32), cv2.INTER_CUBIC)
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('base'); [ap.add_argument(f) for f in ('--blink', '--talk', '--wide', '--o')]
@@ -94,8 +101,10 @@ def main():
     edit = lambda p, fallback: align(base, load(p)) if p else fallback()
     patch(edit(args.blink, lambda: closed_eyes(base)), EYES, 'eyes-closed', EYE_SPOTS)
     patch(base, MOUTH, 'mouth-closed', MOUTH_SPOTS)
-    for name, pic, rx, ry in (('mouth-open1', args.talk, 23, 8), ('mouth-open2', args.wide, 24, 15), ('mouth-o', args.o, 13, 13)):
-        patch(edit(pic, lambda: open_mouth(base, rx, ry)), MOUTH, name, MOUTH_SPOTS)
+    talk = align(base, load(args.talk)) if args.talk else None
+    for name, pic, rx, ry, sx, sy in (('mouth-open1', None, 23, 8, 1, 1), ('mouth-open2', args.wide, 24, 15, 1.04, 1.6), ('mouth-o', args.o, 13, 13, .82, 1.3)):
+        made = lambda: open_mouth(base, rx, ry) if talk is None else reshape(talk, sx, sy, 46 if sx >= 1 else 52)
+        patch(edit(pic, made), MOUTH, name, MOUTH_SPOTS)
     for f in sorted(OUT.glob('*.webp')): print(f'{f.name:22} {f.stat().st_size//1024} KB')
 
 main()
