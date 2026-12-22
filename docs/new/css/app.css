@@ -832,3 +832,29 @@ body.stage-picture.speaking #head { animation: none; transform: none; }
 
 /* The rug reaches back under the chair's feet, so she sits on it rather than behind it. */
 @media (min-width: 821px) { .rug { top: -13%; height: 100%; } }
+
+/* =====================================================================
+   ROUND 1: first visit and books
+   ===================================================================== */
+.wake-alt { display: inline-block; margin-top: 4px; padding: 10px 18px; border-radius: 999px; font: 500 14px var(--sans); color: #f3e3c6; box-shadow: inset 0 0 0 1px rgba(226,178,95,.45); cursor: pointer; }
+.wake-alt:hover { background: rgba(226,178,95,.14); }
+.wake-alt[hidden] { display: none; }
+.btn.wide { width: 100%; justify-content: center; text-align: center; padding-top: 12px; padding-bottom: 12px; font-size: 15px; }
+.step.hero { background: linear-gradient(160deg, #fff4dc, #fffdf8); }
+.books { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+details.peek > summary { cursor: pointer; font: 500 13.5px var(--sans); color: var(--accent); padding: 6px 0; list-style: none; }
+details.peek > summary::-webkit-details-marker { display: none; }
+details.peek > summary::after { content: " ›"; display: inline-block; }
+details.peek[open] > summary::after { transform: rotate(90deg); }
+details.peek[open] > :not(summary) { margin-top: 6px; }
+details.peek textarea { width: 100%; box-sizing: border-box; }
+
+/* =====================================================================
+   ROUND 2: workshop
+   ===================================================================== */
+.subtabs { display: flex; gap: 0; margin: 10px 14px 2px; padding: 3px; background: rgba(122,74,110,.09); border-radius: 14px; overflow: visible; flex-shrink: 0; }
+.subtabs:empty { display: none; }
+.subtabs button { flex: 1 1 0; min-width: 0; margin: 0; padding: 9px 4px; border: 0; border-radius: 11px; background: none; color: #6a5560; font: 500 13.5px var(--sans); white-space: nowrap; }
+.subtabs button.on { background: #fffdf8; color: var(--ink); font-weight: 600; box-shadow: 0 1px 4px rgba(60,30,40,.16); }
+.btn.done, .btn.primary.done { background: #3f7d5a; border-color: #3f7d5a; color: #fff; }
+.carousel .mid { min-width: 0; }

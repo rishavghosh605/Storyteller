@@ -19,7 +19,7 @@ const tocOpen = { book: '', keys: new Set() }; // which chapters are unfolded in
 let afterClose = null; // something to do once the sheet is closed (for example: greet again after an import)
 const GROUPS = {
   journey: [['contents', 'Contents'], ['books', 'My books']],
-  workshop: [['texts', 'New pages'], ['pictures', 'Make pictures'], ['images', 'Saved pictures'], ['once', 'Set once']],
+  workshop: [['texts', 'New pages'], ['pictures', 'Pictures'], ['images', 'Gallery'], ['once', 'Set once']],
   settings: [['settings', 'Settings']],
 };
 const lastIn = {};
@@ -41,6 +41,12 @@ export function openSheet(t, opts) {
 }
 export function initPanels(c) {
   ctx = c;
+  $('#sheet-body').addEventListener('click', e => {
+    const b = e.target.closest('[data-copy], #tx-copy, #pc-copy, #pc-copy-prompt');
+    if (!b || b.dataset.said) return;
+    b.dataset.said = b.textContent; b.textContent = 'Copied ✓'; b.classList.add('done');
+    setTimeout(() => { b.textContent = b.dataset.said; delete b.dataset.said; b.classList.remove('done'); }, 1800);
+  });
   // Three groups on top; the pages of a group underneath. A group remembers its last page.
   $('#tabs').onclick = e => { const b = e.target.closest('[data-group]'); if (b) { tab = lastIn[b.dataset.group] || GROUPS[b.dataset.group][0][0]; render(); } };
   $('#subtabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; render(); } };
@@ -250,14 +256,17 @@ async function renderBooks(el) {
       <div class="meta">${j.author ? esc(j.author) + ' · ' : ''}${told} of ${seqs.length} parts told · pages prepared: ${upTo}${j.pages ? ' of ' + j.pages : ''}</div>
       <div class="bar"><i style="width:${j.pages ? Math.min(100, upTo / j.pages * 100) : 0}%"></i></div>
       ${added ? `<div class="meta">Last pages added ${added}</div>` : ''}
+      ${j.id === cur ? '<div class="row"><button class="btn primary wide" data-go>Continue listening</button></div>' : '<div class="row"><button class="btn primary wide" data-open>Open this book</button></div>'}
+      <details class="peek" ${hasBook ? '' : 'data-nobook'}><summary>Book options</summary>
       <div class="row"><label>Sequence size <select data-size>${Object.entries(SIZES).map(([k, v]) => `<option value="${k}" ${j.size === k ? 'selected' : ''}>${v.label}</option>`).join('')}</select></label></div>
       <div class="row"><label>Begins in <select data-start><option value="">ask me</option><option value="de" ${j.startLang === 'de' ? 'selected' : ''}>German first</option><option value="en" ${j.startLang === 'en' ? 'selected' : ''}>English first</option></select></label></div>
       ${hasBook ? '' : `<div class="note info">The book file is not in this browser. Grandma can still tell what is prepared. To prepare new pages with exact borders, attach it: <label class="btn"><input type="file" accept=".pdf,.txt,application/pdf,text/plain" hidden data-attach>Attach book file</label></div>`}
-      <div class="row">${j.id === cur ? '<span class="pill ok">open now</span>' : '<button class="btn primary" data-open>Open this journey</button>'}<span class="spacer"></span><button class="btn danger" data-remove>Remove</button></div>
+      <div class="row"><button class="btn danger" data-remove>Remove this book</button></div>
+      </details>
     </div>`);
   }
   el.innerHTML = `<h2>My books</h2><p class="hint">Every book is a journey. Grandma remembers your place in each one.</p>
-    ${spines.length ? `<div class="shelf">${spines.map((b, k) => {
+    ${spines.length > 1 ? `<div class="shelf">${spines.map((b, k) => {
       const hue = [322, 18, 200, 150, 262, 40][[...b.id].reduce((n, c) => n + c.charCodeAt(0), 0) % 6];
       return `<button class="spine ${b.current ? 'current' : ''}" data-spine="${esc(b.id)}" title="${esc(b.title)}: open this journey" style="--hue:${hue}; height:${150 + (k * 37 + b.title.length * 7) % 46}px">
         <span class="ribbon" style="height:${Math.round(14 + b.part * 70)}%" title="How far you have listened"></span>
@@ -265,20 +274,20 @@ async function renderBooks(el) {
         <span class="spine-fill" style="height:${Math.round(b.book * 100)}%" title="How much of the book is prepared"></span>
       </button>`; }).join('')}<span class="shelf-end"></span></div>
     <p class="hint">The ribbon shows how far you have listened. The darker band at the foot shows how much of the book is prepared.</p>` : ''}
-    <div class="books">${cards.join('') || '<p>No books yet.</p>'}</div>
+    ${cards.length ? `<div class="books">${cards.join('')}</div>` : `<div class="step hero"><h3>Hear her first</h3><p class="hint">Three short parts from the opening of Momo, with one picture. No setup.</p><button id="bk-sample" class="btn primary">Try it with Momo</button></div>`}
     <div class="step"><h3>Add a book</h3>
-      <p class="hint">Any PDF or text file. It is read here in your browser. The book itself is not uploaded anywhere; only your place, your texts and your pictures are saved.</p>
+      <p class="hint">Any PDF or text file. It is read here in your browser and is not uploaded anywhere.</p>
       <div class="row"><label class="btn"><input id="bk-file" type="file" accept=".pdf,.txt,application/pdf,text/plain" hidden>Choose a PDF or text file</label><span id="bk-status" class="hint"></span></div>
       <div id="bk-form" hidden><div class="row"><label>Title <input id="bk-title" type="text" size="28"></label><label>Author <input id="bk-author" type="text" size="20"></label><button id="bk-add" class="btn primary">Start this journey</button></div></div>
     </div>
-    <div class="step"><h3>${connected ? 'Use another library' : 'I already have my journeys'}</h3>
+    <details class="fold"><summary><b>${connected ? 'Use another library' : 'I already have my books'}</b><span>with a GitHub token</span></summary><div class="fold-body">
       <p class="hint">${connected
-        ? `This device uses the library <b>${esc(st0.ghRepo)}</b>. To switch to another one, paste its GitHub token here. The saving settings are changed for you.`
-        : 'On a new phone or computer: paste the GitHub token of your library here. Your books, your place and your pictures are fetched, and the saving settings are filled in for you.'} The token stays on this device.</p>
-      <div class="row"><input id="im-token" type="password" placeholder="github_pat_…" autocomplete="off" size="30"><button id="im-go" class="btn primary">Fetch my journeys</button></div>
+        ? `This device uses the library <b>${esc(st0.ghRepo)}</b>. To switch, paste the other library's token. The saving settings are changed for you.`
+        : 'On a new phone or computer, paste the GitHub token of your library. Your books, place and pictures are fetched and saving is set up for you.'} The token stays on this device.</p>
+      <div class="row"><input id="im-token" type="password" placeholder="github_pat_…" autocomplete="off" size="30"><button id="im-go" class="btn primary">Fetch my books</button></div>
       <p id="im-msg" class="hint"></p>
-    </div>
-    <div class="step"><h3>Try it first</h3><p class="hint">Three short parts from the opening of Momo, retold by Grandma, with picture prompts and one example picture. Add your own Momo file afterwards to prepare more pages.</p><button id="bk-sample" class="btn">Load the Momo sample</button></div>`;
+    </div></details>
+    ${cards.length && !js.some(x => x.id === 'momo') ? '<p class="hint"><button id="bk-sample" class="btn">Add the Momo sample</button></p>' : ''}`;
 
   el.querySelectorAll('[data-spine]').forEach(b => { b.onclick = async () => { await ctx.selectJourney(b.dataset.spine); render(); }; });
   el.querySelectorAll('.bookcard').forEach(card => {
@@ -286,6 +295,7 @@ async function renderBooks(el) {
     const upd = async patch => { const j = await store.journey(id); await store.saveJourney({ ...j, ...patch }); if (id === journey()?.id) Object.assign(journey(), patch); };
     card.querySelector('[data-size]').onchange = e => upd({ size: e.target.value });
     card.querySelector('[data-start]').onchange = e => upd({ startLang: e.target.value });
+    const go = card.querySelector('[data-go]'); if (go) go.onclick = () => { closeSheet(); if (!ctx.awake()) ctx.wake(); };
     const open = card.querySelector('[data-open]'); if (open) open.onclick = async () => { await ctx.selectJourney(id); render(); };
     card.querySelector('[data-remove]').onclick = async () => {
       if (!confirm('Remove this journey with its texts, pictures and your place? This cannot be undone.')) return;
@@ -362,22 +372,25 @@ async function renderBooks(el) {
       render();
     } catch (e) { msg.textContent = e.message; $('#im-go').disabled = false; }
   };
-  $('#bk-sample').onclick = async () => {
-    try {
-      const get = async p => { const r = await fetch(p); if (!r.ok) throw new Error(p); return r; };
-      const texts = await (await get('samples/momo-texts-001-003.md')).text();
-      const pics = await (await get('samples/momo-pictures-001-003.md')).text();
-      const svg = await (await get('samples/momo-0001.svg')).blob();
-      if (!(await store.journey('momo'))) await store.saveJourney({ id: 'momo', title: 'Momo', author: 'Michael Ende', size: 'page2', startLang: '', created: Date.now(), pages: 682, cursor: { page: 1, i: 0 } });
-      await ctx.selectJourney('momo');
-      await importBatch(parseBatch(texts), texts);
-      await importBatch(parseBatch(pics), pics);
-      if (!(await store.imagePath('momo', 1))) await store.put(store.jpath('momo', 'img/0001.svg'), svg);
-      await ctx.selectJourney('momo');
-      ctx.toast('Momo is ready. Close this and say hello to Grandma.');
-      render();
-    } catch (e) { ctx.toast('Could not load the sample: ' + e.message, 6000); }
-  };
+  const sample = $('#bk-sample');
+  if (sample) sample.onclick = async () => { if (await loadSample()) render(); };
+}
+
+/** The three sample parts of Momo, so a first visit can hear her at once. */
+export async function loadSample() {
+  try {
+    const get = async p => { const r = await fetch(p); if (!r.ok) throw new Error(p); return r; };
+    const texts = await (await get('samples/momo-texts-001-003.md')).text();
+    const pics = await (await get('samples/momo-pictures-001-003.md')).text();
+    const svg = await (await get('samples/momo-0001.svg')).blob();
+    if (!(await store.journey('momo'))) await store.saveJourney({ id: 'momo', title: 'Momo', author: 'Michael Ende', size: 'page2', startLang: '', created: Date.now(), pages: 682, cursor: { page: 1, i: 0 } });
+    await ctx.selectJourney('momo');
+    await importBatch(parseBatch(texts), texts);
+    await importBatch(parseBatch(pics), pics);
+    if (!(await store.imagePath('momo', 1))) await store.put(store.jpath('momo', 'img/0001.svg'), svg);
+    await ctx.selectJourney('momo');
+    return true;
+  } catch (e) { ctx.toast('Could not load the sample: ' + e.message, 6000); return false; }
 }
 
 // ---------- Set once ----------
@@ -396,13 +409,13 @@ function renderOnce(el) {
     <div class="step"><h3><span class="num">1</span>Claude: the main instruction</h3>
       <p>${tags('claude')}</p>
       <p>In Claude, make a <b>Project</b> for your book. Add the book file to the project, and paste this text as the project's instructions. From then on a short request is enough.</p>
-      <textarea class="copybox tall" readonly id="in-claude"></textarea>
-      <div class="row"><button class="btn primary" data-copy="claude">Copy the Claude instruction</button></div></div>
+      <div class="row"><button class="btn primary wide" data-copy="claude">Copy the Claude instruction</button></div>
+      <details class="peek"><summary>See the text</summary><textarea class="copybox tall" readonly id="in-claude"></textarea></details></div>
     <div class="step"><h3><span class="num">2</span>ChatGPT: the picture instruction</h3>
       <p>${tags('chatgpt')}</p>
       <p>In ChatGPT, make a <b>Project</b> (or keep one chat for this) and paste this text as its instructions, or as the first message. It keeps the style and the labels the same every week.</p>
-      <textarea class="copybox tall" readonly id="in-gpt"></textarea>
-      <div class="row"><button class="btn primary" data-copy="chatgpt">Copy the ChatGPT instruction</button></div></div>
+      <div class="row"><button class="btn primary wide" data-copy="chatgpt">Copy the ChatGPT instruction</button></div>
+      <details class="peek"><summary>See the text</summary><textarea class="copybox tall" readonly id="in-gpt"></textarea></details></div>
     <div class="step"><h3>The two switch words</h3>
       <p>Say <b>“${SWITCH.tea}”</b> to put the book down and chat freely with Grandma. Say <b>“${SWITCH.story}”</b> to go back to the book. The round button at the bottom does the same.</p></div>`;
   $('#in-claude').value = texts.claude;
@@ -440,8 +453,9 @@ async function renderTexts(el) {
       </div>
       ${book ? '<label class="check"><input type="checkbox" id="tx-include"> Put the book\'s text into the request (longer, but Claude cannot pick the wrong pages)</label>' : '<div class="note info">The book file is not in this browser, so the request can only name page numbers. Attach the file under <b>My books</b> for exact borders.</div>'}
       <p id="tx-summary"></p>
-      <textarea class="copybox" readonly id="tx-request"></textarea>
-      <div class="row"><button class="btn primary" id="tx-copy">Copy the request</button><span class="hint">Paste it into your Claude project. Claude answers with one file.</span></div>
+      <div class="row"><button class="btn primary wide" id="tx-copy">Copy the request</button></div>
+      <p class="hint">Paste it into your Claude project. Claude answers with one file.</p>
+      <details class="peek"><summary>See the text</summary><textarea class="copybox" readonly id="tx-request"></textarea></details>
     </div>
     <div class="step"><h3><span class="num">2</span>Give Claude's file to Grandma</h3><div id="tx-upload"></div></div>`;
   const build = () => {
@@ -511,7 +525,7 @@ async function renderPictures(el) {
   const ask = noPrompt.length ? `<div class="step"><h3><span class="num">1</span>Ask Claude for picture prompts</h3>
       <p><b>${noPrompt.length === 1 ? `Part ${noPrompt[0].n} has` : `Parts ${noPrompt[0].n} to ${noPrompt[noPrompt.length - 1].n} have`} texts but no picture prompt yet.</b></p>
       <div class="row"><label>Ask for the next <input id="pc-count" type="number" min="1" max="${noPrompt.length}" value="${Math.min(6, noPrompt.length)}"> parts</label></div>
-      <textarea class="copybox" readonly id="pc-request"></textarea>
+      <details class="peek"><summary>See the text</summary><textarea class="copybox" readonly id="pc-request"></textarea></details>
       <div class="row"><button class="btn primary" id="pc-copy">Copy the request</button><span class="hint">Paste it into Claude. It answers with a text file named <b id="pc-file-name"></b>. Give that file here:</span></div>
       <div id="pc-upload"></div>
     </div>` : '';
@@ -523,10 +537,10 @@ async function renderPictures(el) {
       <div class="carousel">
         <button class="ctl small" id="pc-prev" ${idx <= 0 ? 'disabled' : ''} title="Previous prompt"><span data-icon="left"></span></button>
         <div class="mid"><p><b>Part ${cur.n}</b>: ${esc(cur.title?.en || '')} <span class="pill ${hasImg.has(cur.n) ? 'ok' : ''}">${hasImg.has(cur.n) ? 'picture saved' : 'no picture yet'}</span></p>
-          <textarea class="copybox tall" readonly id="pc-prompt"></textarea></div>
+          <details class="peek"><summary>See the prompt</summary><textarea class="copybox tall" readonly id="pc-prompt"></textarea></details></div>
         <button class="ctl small" id="pc-next" ${idx >= withPrompt.length - 1 ? 'disabled' : ''} title="Next prompt"><span data-icon="right"></span></button>
       </div>
-      <div class="row"><button class="btn primary" id="pc-copy-prompt">Copy this prompt</button><span class="hint">One prompt, one picture.</span></div>
+      <div class="row"><button class="btn primary wide" id="pc-copy-prompt">Copy this prompt</button></div>
     </div>
     <div class="step"><h3><span class="num">${k + 2}</span>Paste the finished picture for part ${cur.n}</h3>
       <div class="pastebox">

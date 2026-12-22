@@ -12,7 +12,7 @@ import * as sounds from './sounds.js';
 import * as neural from './neural.js';
 import * as alive from './alive.js';
 import * as practice from './practice.js';
-import { initPanels, openSheet, closeSheet, sheetOpen } from './panels.js';
+import { initPanels, openSheet, closeSheet, sheetOpen, loadSample } from './panels.js';
 
 const $ = s => document.querySelector(s);
 const body = document.body;
@@ -694,8 +694,10 @@ function updateTop() {
   } else if (j) {
     set('#wake-kicker', 'Welcome back'); set('#wake-title', j.title); set('#wake-sub', 'No pages are ready yet. Bring some in the Workshop.'); set('#wake-cta', 'Wake Grandma');
   } else {
-    set('#wake-kicker', 'Welcome'); set('#wake-title', 'Grandma Storyteller'); set('#wake-sub', 'A warm voice tells you any book, in German and in English.'); set('#wake-cta', 'Meet Grandma');
+    set('#wake-kicker', 'Welcome'); set('#wake-title', 'Grandma Storyteller'); set('#wake-sub', 'A warm voice tells you any book, in German and in English.'); set('#wake-cta', 'Try it with Momo');
   }
+  // With no book yet, the two ways to begin are right there.
+  $('#wake-alt').hidden = !!j; $('#wake-hint').hidden = !j;
 }
 function updateControls() {
   cfg = store.settings();
@@ -773,7 +775,14 @@ async function wake() {
 // ---------- wiring ----------
 function wire() {
   paintIcons();
-  $('#wake').onclick = wake;
+  $('#wake').onclick = async () => {
+    if (story.journey) return wake();
+    if (!(await loadSample())) return;
+    wake();
+  };
+  const ownBook = async e => { e.stopPropagation(); e.preventDefault(); await wake(); openSheet('books'); };
+  $('#wake-alt').onclick = ownBook;
+  $('#wake-alt').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.stopPropagation(); ownBook(e); } };
   // Ask the browser not to throw the library away when space runs low.
   $('#wake').addEventListener('click', () => navigator.storage?.persist?.().catch(() => {}), { once: true });
   setInterval(keepAwake, 1500);
@@ -892,7 +901,7 @@ async function boot(again) {
   }
 }
 
-export const ctx = { greet: () => { if (S.awake) { hush(); greet(); } }, voice, neural, warmVoices, sounds, ambience, goPart, paintIcons, icon, story, selectJourney, refresh, toast, copy, hush, imageURL, say, setMic, updateControls, ears, understand };
+export const ctx = { wake, awake: () => S.awake, greet: () => { if (S.awake) { hush(); greet(); } }, voice, neural, warmVoices, sounds, ambience, goPart, paintIcons, icon, story, selectJourney, refresh, toast, copy, hush, imageURL, say, setMic, updateControls, ears, understand };
 wire();
 initPanels(ctx);
 boot();
