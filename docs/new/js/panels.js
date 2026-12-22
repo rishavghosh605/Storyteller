@@ -66,6 +66,8 @@ async function render() {
   const fn = { contents: renderContents, books: renderBooks, once: renderOnce, texts: renderTexts, pictures: renderPictures, images: renderImages, settings: renderSettings }[tab];
   // Stay where you are when the same tab redraws (next prompt, a saved picture). Start at the top on a new tab.
   const keep = tab === shownTab ? el.scrollTop : 0;
+  // A new page never shows the last one while it is being made.
+  if (tab !== shownTab) el.innerHTML = '<div class="sheet-loading" aria-hidden="true"><i></i><i></i><i></i></div>';
   await fn(el);
   el.scrollTop = keep; shownTab = tab;
   ctx.paintIcons(el);
