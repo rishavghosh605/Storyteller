@@ -24,3 +24,14 @@ Free, static (GitHub Pages), no account, no live AI, no API key. Phone and compu
 ## Rules of the build
 - Small batches: five or six changes, then look at the result at desktop and phone size, then decide the next batch.
 - Nothing outside `docs/new/` changes (shared libraries under `docs/vendor/` and `docs/samples/` are only read).
+
+## Study view and marks (the /new route)
+- `[[ ... ]]` wraps anything Grandma adds that is not the book's own content, in German or English.
+- `<laugh>`, `<sigh>`, `<breath>` are sound tags in the German lines. Only the Supertonic voice acts them out; every other voice has them removed before speaking.
+- Texts panel, **Study** switch: on, both marks are hidden and German and English are plain translations of each other. Off, additions stay, and sound tags show as small notes.
+- The speech cloud and word lists never show tags or brackets.
+- Claude's standing instruction teaches both marks (copy it again under Workshop, Set once).
+- Files made with the old instruction still work in both routes. Files with marks show the brackets in the current app at `/`.
+
+## Batches so far
+A foundation (type, header with progress line, floating dock, framed picture, welcome) · B study view and marks · C sheets, buttons, cards, shelf, focus rings · D Texts panel, Sound corner, phone fixes (tea room dock, sideways overflow).
