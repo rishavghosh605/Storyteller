@@ -747,3 +747,26 @@ html, body { overflow-x: clip; max-width: 100%; }
 #stage, #stage > * { min-width: 0; }
 body { grid-template-columns: minmax(0, 1fr); }
 #top-place { display: block; }
+
+/* =====================================================================
+   BATCH E: welcome panel, picture beside the texts, calmer room changes
+   ===================================================================== */
+.wake-card { background: rgba(26,15,30,.74); border: 1px solid var(--glass-line); border-radius: 30px; padding: 30px 40px 26px; box-shadow: 0 30px 80px rgba(0,0,0,.5); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+@media (max-width: 820px) { .wake-card { padding: 24px 26px 20px; margin: 0 16px; } }
+
+/* with the texts open the picture slides left instead of hiding behind them */
+@media (min-width: 821px) {
+  #stage { transition: grid-template-columns .9s var(--ease), padding .6s var(--ease); }
+  body.texts-open #stage { padding-right: calc(min(54vw, 780px) + 2vw); grid-template-columns: minmax(240px, 34%) 1fr; }
+}
+
+/* changing rooms fades colour instead of snapping */
+.wall, .floor, .window, .win-frame, .win-bars, .curtain { transition: background 1.2s ease, fill 1.2s ease, stroke 1.2s ease, opacity 1.2s ease; }
+body { transition: background 1.2s ease, color 1.2s ease; }
+#top, #controls { transition: background .6s ease, color .6s ease, border-color .6s ease; }
+
+/* nicer small things: the dock buttons lift, the cloud eases in */
+.cloud { animation: cloud-in .35s var(--ease); }
+@keyframes cloud-in { from { transform: translateY(8px) scale(.97); opacity: 0; } }
+.ctl:hover { transform: translateY(-1px); }
+@media (prefers-reduced-motion: reduce) { .cloud { animation: none; } .ctl:hover { transform: none; } }

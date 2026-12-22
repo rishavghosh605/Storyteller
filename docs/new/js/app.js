@@ -691,7 +691,7 @@ function updateControls() {
   $('#btn-meanings').classList.toggle('on', cfg.meanings);
   $('#btn-mic').classList.toggle('on', cfg.mic && ears.on);
   $('#btn-mic').classList.toggle('live', !!ears.live);
-  $('#btn-texts').classList.toggle('on', !$('#texts').hidden);
+  $('#btn-texts').classList.toggle('on', !$('#texts').hidden); body.classList.toggle('texts-open', !$('#texts').hidden);
   // A dot on "More" when something inside it is switched away from its usual state.
   $('#more-dot').hidden = !((cfg.mic && ears.on) || cfg.meanings || cfg.slowDe || S.lastOne || !cfg.cloud);
   body.classList.toggle('no-cloud', !cfg.cloud);

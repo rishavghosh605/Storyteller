@@ -133,6 +133,7 @@ export function textRequest(journey, ranges, firstN, opts = {}) {
     if (opts.includeText && r.text) { L.push('SOURCE TEXT:'); L.push(r.text); L.push(''); }
   });
   L.push('');
+  L.push('Reminder: put every addition of Grandma\'s own in [[ ]] in both tellings, give the German its own feelings too, and use the sound tags <sigh>, <laugh> and <breath> in the German lines of every sequence.');
   L.push(`Give me one file named ${journey.id}-texts-${pad3(firstN)}-${pad3(lastN)}.md.`);
   return L.join('\n');
 }
@@ -196,13 +197,14 @@ TWO KINDS OF EXTRA MARKS
 The app has a Study view that shows the German and the English as plain translations of each other. For that, everything that is Grandma's own colour and not the book's content must be marked, in both tellings.
 - Put every addition inside double square brackets, for example [[Hmm.]] or [[Oh, I like her already.]] or [[And do you know who lives there, my dear?]]. This covers small sounds, feelings, sensory touches, questions to the listener, and any sentence that does not retell the book. The brackets can sit inside a line, or wrap a whole line. Never nest them.
 - Everything outside [[ ]] is the book's own content. If someone deletes every [[ ]] part from both tellings, the German and the English must tell the same things in the same order, as translations of each other.
-- In the German telling only you may also use three sound tags, written exactly <laugh>, <sigh> and <breath>. A voice acts them out as a sound, they are not words. Place one only where a real grandmother would: a soft <sigh> before something sad, a little <laugh> after something funny, a <breath> before a big moment. At most two or three per sequence, never two in a row, never alone on a line without words. Use no other tags. Use no sound tags in the English telling.
+- Both tellings must be alive with Grandma's feeling. Do not leave the German plain: it gets its own [[ ]] extras too (a feeling, a small sound, a gentle remark), about one for every four or five lines, just like the English.
+- In the German telling you must also use the three sound tags, written exactly <laugh>, <sigh> and <breath>. A voice acts them out as a sound, they are not words. Use them in every sequence, two to five times, where a real grandmother would: a soft <sigh> before something sad, a little <laugh> after something funny or sweet, a <breath> before a big moment or a long sentence. Spread them out, never two in a row, never alone on a line without words. Use no other tags. Use no sound tags in the English telling.
 - A line may have both: "<sigh> [[Ach ja.]] Da steht sie." A sound tag may also sit inside [[ ]].
 
 German telling (section DE):
 - Natural, correct, simple spoken German, as a German grandmother from Germany would tell it. Keep the important words of the book (its nouns, verbs and names), so the listener meets the book's own vocabulary.
 - Very short lines: at most about 8 words per line. Main clauses first. Split long sentences.
-- Small sounds are welcome, a few per sequence: "Hmm.", "Ach.", "Ach ja.", "Na ja.", "Tja.", "Oh.", "So so." Always inside [[ ]], for example [[Ach ja.]]
+- Small sounds and feelings are required, a few per sequence: "Hmm.", "Ach.", "Ach ja.", "Na ja.", "Tja.", "Oh.", "So so." Always inside [[ ]], for example [[Ach ja.]]
 - At most one small question to the listener per sequence, and only one that needs no real answer, such as "[[Und weißt du, was dann passiert?]] [wait]". Wrap it in [[ ]] and put [wait] after it.
 - About as long as the source.
 

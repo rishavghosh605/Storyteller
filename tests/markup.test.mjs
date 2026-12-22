@@ -48,5 +48,5 @@ test('the dictionary fallback shows the study text of the other language', () =>
 });
 test('the instruction teaches both marks and the study rule', () => {
   const t = claudeInstruction();
-  for (const k of ['[[', '<sigh>', '<laugh>', '<breath>', 'Study view', 'no sound tags']) assert.ok(t.includes(k), k);
+  for (const k of ['[[', '<sigh>', '<laugh>', '<breath>', 'Study view', 'no sound tags', 'you must also use the three sound tags', 'does its own'.length ? 'gets its own [[ ]] extras' : '']) assert.ok(t.includes(k), k);
 });
