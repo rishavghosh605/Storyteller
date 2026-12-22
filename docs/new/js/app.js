@@ -2,6 +2,7 @@
 import * as store from './store.js';
 import * as voice from './voice.js';
 import * as M from './markup.js';
+import { mouthShape, isRound, syllables } from './mouth.js';
 import { Ears, understand, earsSupported } from './ears.js';
 import { StoryRoom, GLUE } from './story.js';
 import * as tea from './tea.js';
@@ -89,20 +90,29 @@ function renderCloud(words, lang, meta) {
   $('#cloud-text').innerHTML = words.map((w, i) => `<span class="w${tags && onPicture(w, meta.seq) ? ' tag' : ''}" data-i="${i}" data-lang="${lang}">${esc(w)} </span>`).join('');
   S.cloudMeta = { lang, seq: meta.seq || null };
 }
-let mouthTimer = null;
-// With a neural voice her mouth follows the real loudness of the sound, many times a second.
-let mouthByLevel = false;
-function mouthLevel(v) {
+// With a neural voice her mouth follows the loudness of the sound. Browser voices give no sound to
+// measure, so there she opens once for each syllable of the word being said.
+let mouthByLevel = false, mouthTimers = [], mouthRound = false, mouthSince = 0;
+function setMouth(want) {
   const m = $('#mouth');
-  const want = v < 0.05 ? '' : v < 0.22 ? 'open1' : v < 0.5 ? 'o' : 'open2';
-  if (m.className.baseVal !== want) m.className.baseVal = want;
+  if (m.className.baseVal !== want) { m.className.baseVal = want; mouthSince = performance.now(); }
+}
+function shutMouth() { mouthTimers.forEach(clearTimeout); mouthTimers = []; setMouth(''); }
+function mouthLevel(v) {
+  if (!v) return setMouth('');
+  const m = $('#mouth'), want = mouthShape(v, m.className.baseVal, mouthRound);
+  // Each shape stays long enough to be seen; shutting is never held back for long.
+  if (performance.now() - mouthSince > (want ? 70 : 45)) setMouth(want);
 }
 function flap(word) {
+  mouthRound = isRound(word);
   if (mouthByLevel) return;
-  const m = $('#mouth');
-  m.className.baseVal = /[ouöüOUÖÜ]/.test(word || '') && Math.random() < .5 ? 'o' : (Math.random() < .5 ? 'open1' : 'open2');
-  clearTimeout(mouthTimer);
-  mouthTimer = setTimeout(() => { m.className.baseVal = ''; }, 130);
+  shutMouth();
+  const beat = 190 / Math.max(0.6, cfg.rateDe || 1);
+  for (let k = 0; k < syllables(word); k++) {
+    mouthTimers.push(setTimeout(() => setMouth(mouthRound && !k ? 'o' : k % 2 ? 'open1' : 'open2'), k * beat));
+    mouthTimers.push(setTimeout(() => setMouth(''), k * beat + beat * 0.65));
+  }
 }
 function revealWord(i) {
   const el = $('#cloud-text').children[i];
@@ -163,7 +173,7 @@ async function say(text, lang, meta = {}) {
     offset += voice.displayWords(part).length;
   }
   if (id === S.sayId) {
-    S.speaking = false; body.classList.remove('speaking');
+    S.speaking = false; body.classList.remove('speaking'); shutMouth();
     $('#cloud-text').querySelector('.now')?.classList.remove('now');
     if (r === 'end') [...$('#cloud-text').children].forEach(el => el.classList.add('on'));
   }
