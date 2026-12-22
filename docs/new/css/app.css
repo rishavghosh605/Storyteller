@@ -508,3 +508,100 @@ body.room-sounds .practice { display: block; animation: pop-in .25s ease; }
   /* On a phone the card shows everything, so her speech cloud would only cover it. */
   body.room-sounds .cloud { display: none; }
 }
+
+
+/* =====================================================================
+   BATCH A: foundation (tokens, header, dock, picture frame, cloud, welcome)
+   ===================================================================== */
+:root {
+  --serif: "Fraunces", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --gold: #e2b25f; --gold-hi: #f6d89a; --gold-line: rgba(226,178,95,.34);
+  --glass: rgba(34,22,38,.9); --glass-line: rgba(243,200,130,.16);
+  --r-sm: 10px; --r-md: 16px; --r-lg: 28px;
+  --ease: cubic-bezier(.2,.7,.2,1);
+  --hand: var(--serif);
+}
+body { font-family: var(--sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+
+/* ---- header: a quiet title, a progress hairline, three icons ---- */
+#top { padding: 12px 20px 14px; gap: 10px; align-items: center; }
+#top::before, #top::after { content: ""; position: absolute; left: 20px; bottom: 3px; height: 2px; border-radius: 2px; pointer-events: none; }
+#top::after { right: 20px; background: rgba(255,255,255,.07); z-index: 1; }
+#top::before { width: calc((100% - 40px) * var(--read, 0)); background: linear-gradient(90deg, var(--gold), var(--gold-hi)); z-index: 2; transition: width .9s var(--ease); }
+#btn-books { border: 0; background: none; padding: 4px 6px 4px 0; gap: 10px; border-radius: var(--r-sm); }
+#btn-books:hover { background: color-mix(in srgb, var(--text-on-wall) 10%, transparent); }
+#btn-books [data-icon] { color: var(--gold); }
+#top-title { font: 600 21px/1.1 var(--serif); letter-spacing: .005em; max-width: 40vw; }
+#top-place { border: 0; background: none; padding: 6px 4px; font: 500 11.5px var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--muted-on-wall); }
+#top-place:hover { color: var(--text-on-wall); background: none; }
+#btn-workshop, #btn-images, #btn-settings { width: 40px; height: 40px; padding: 0; justify-content: center; border-radius: 50%; border: 0; background: color-mix(in srgb, var(--text-on-wall) 7%, transparent); }
+#btn-workshop .lbl, #btn-images .lbl { display: none; }
+#btn-workshop:hover, #btn-images:hover, #btn-settings:hover { background: color-mix(in srgb, var(--text-on-wall) 16%, transparent); }
+.badge { background: none; font-size: 11.5px; letter-spacing: .02em; padding: 4px 6px; }
+
+/* ---- dock: one floating bar for the controls ---- */
+#controls {
+  width: fit-content; max-width: calc(100vw - 24px); margin: 0 auto calc(16px + env(safe-area-inset-bottom));
+  padding: 8px 14px; gap: 6px 12px; border-radius: 30px; border: 1px solid var(--glass-line);
+  background: var(--glass); box-shadow: 0 18px 44px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.05);
+}
+#controls .group + .group { margin-left: 4px; padding-left: 16px; border-left: 1px solid rgba(255,255,255,.09); }
+.ctl { border: 0; background: transparent; border-radius: 18px; height: 58px; min-width: 60px; transition: background .2s, transform .2s var(--ease); }
+.ctl small { font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase; opacity: .72; }
+.ctl:hover { background: rgba(255,255,255,.08); }
+.ctl:active { transform: scale(.96); }
+.ctl.toggle.on { background: rgba(226,178,95,.2); color: var(--gold-hi); }
+.ctl.main { width: 70px; height: 70px; border-radius: 50%; background: linear-gradient(160deg, var(--gold-hi), var(--gold)); color: #2f1d10; box-shadow: 0 8px 24px rgba(226,178,95,.35), inset 0 1px 0 rgba(255,255,255,.5); }
+.ctl.main:hover { background: linear-gradient(160deg, #fbe4ae, #e9bb68); }
+.ctl.room { background: rgba(217,140,122,.18); color: #f6cfc4; min-width: 78px; box-shadow: inset 0 0 0 1px rgba(217,140,122,.4); }
+.ctl.room:hover { background: rgba(217,140,122,.3); }
+.tray { right: 0; left: auto; bottom: calc(100% + 14px); border-radius: 22px; background: var(--glass); border: 1px solid var(--glass-line); max-width: min(94vw, 600px); }
+.tray .ctl { border: 0; }
+#tea-form input { border-radius: 22px; border: 0; background: rgba(255,250,240,.96); height: 50px; font-family: var(--serif); }
+.dot { background: var(--gold); box-shadow: 0 0 0 2px var(--glass); }
+@media (max-width: 820px) { #controls { margin: 0 8px calc(8px + env(safe-area-inset-bottom)); padding: 6px 8px; border-radius: 26px; width: auto; } #controls .group + .group { padding-left: 8px; } #top { padding: 10px 14px 12px; } #top::before, #top::after { left: 14px; } #top::after { right: 14px; } #top::before { width: calc((100% - 28px) * var(--read, 0)); } #top-title { font-size: 19px; max-width: 34vw; } }
+
+/* ---- the picture: a framed print, not a taped photo ---- */
+.paper { transform: none; border-radius: 6px; padding: 12px 12px 6px; background: #f6edda; border: 1px solid var(--gold-line); box-shadow: 0 26px 60px rgba(0,0,0,.5), 0 0 0 6px rgba(0,0,0,.12), inset 0 0 0 1px rgba(255,255,255,.5); }
+.paper::before { content: none; }
+#picture { border-radius: 2px; box-shadow: inset 0 0 0 1px rgba(60,40,30,.12); }
+.paper figcaption { font: italic 400 16px/1.3 var(--serif); letter-spacing: .01em; padding: 9px 6px 4px; color: #6a5560; }
+@keyframes reveal { 0% { transform: translateY(18px) scale(.97); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes turn-out { to { transform: rotateY(-88deg); opacity: .15; } }
+@keyframes turn-in { from { transform: rotateY(88deg); opacity: .15; } to { transform: none; opacity: 1; } }
+#no-picture { border-radius: 4px; font-family: var(--serif); }
+
+/* ---- what she says: a calmer card ---- */
+.cloud { background: #f7efdf; border-radius: 24px 24px 24px 8px; padding: 14px 20px 17px; box-shadow: 0 16px 38px rgba(0,0,0,.42), 0 0 0 1px rgba(201,162,94,.22); font-family: var(--serif); font-size: clamp(18px, 1.8vw, 24px); line-height: 1.4; }
+.cloud::after { left: 8%; bottom: -13px; border-width: 14px 5px 0 14px; border-color: #f7efdf transparent transparent transparent; filter: none; }
+.cloud-lang { display: inline-block; font: 600 10px var(--sans); letter-spacing: .16em; background: rgba(184,137,59,.16); color: #8a6a2c; padding: 3px 9px; border-radius: 999px; margin-bottom: 6px; }
+.cloud-lang:empty { display: none; }
+.cloud-text .w.now { background: rgba(226,178,95,.5); }
+body.stage-picture .cloud { font-size: clamp(16px, 1.4vw, 20px); }
+
+/* ---- welcome: a real first screen ---- */
+.wake { z-index: 6; place-items: center; padding: 0; background: radial-gradient(ellipse at 50% 55%, rgba(24,14,28,.55), rgba(14,8,18,.86)); backdrop-filter: none; cursor: pointer; }
+.wake-card { display: grid; justify-items: center; gap: 6px; text-align: center; background: none; box-shadow: none; padding: 0 24px; max-width: 560px; color: var(--text-on-wall); animation: wake-in .9s var(--ease) both; }
+@keyframes wake-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.wake-kicker { font: 600 11.5px var(--sans); letter-spacing: .26em; text-transform: uppercase; color: var(--gold); }
+.wake-title { font: 600 clamp(34px, 6vw, 58px)/1.05 var(--serif); letter-spacing: -.01em; color: #fbf1dc; margin: 4px 0 2px; }
+.wake-sub { font: italic 400 clamp(16px, 2.2vw, 20px) var(--serif); color: var(--muted-on-wall); margin-bottom: 18px; }
+.wake-cta { display: inline-block; font: 600 16px var(--sans); background: linear-gradient(160deg, var(--gold-hi), var(--gold)); color: #2f1d10; padding: 14px 30px; border-radius: 999px; box-shadow: 0 12px 34px rgba(226,178,95,.32); transition: transform .25s var(--ease), box-shadow .25s; }
+.wake:hover .wake-cta { transform: translateY(-2px); box-shadow: 0 16px 40px rgba(226,178,95,.42); }
+.wake-hint { font: 400 12.5px var(--sans); color: var(--muted-on-wall); margin-top: 12px; opacity: .85; }
+@media (prefers-reduced-motion: reduce) { .wake-card { animation: none; } #top::before { transition: none; } }
+
+/* ---- batch A fixes: phone dock in one row, toast above the welcome ---- */
+body.asleep .toast { display: none; }
+.toast { background: var(--glass); border: 1px solid var(--glass-line); font: 500 14px/1.35 var(--sans); box-shadow: 0 12px 30px rgba(0,0,0,.45); max-width: min(92vw, 520px); text-align: center; border-radius: 18px; }
+@media (max-width: 820px) {
+  #controls { flex-wrap: nowrap; justify-content: center; gap: 2px; }
+  #controls .group { flex-wrap: nowrap; gap: 0; }
+  #controls .group + .group { margin-left: 2px; padding-left: 4px; }
+  .ctl { height: 50px; min-width: 44px; }
+  .ctl small { display: none; }
+  .ctl.main { width: 58px; height: 58px; }
+  .ctl.room { min-width: 50px; }
+  #tea-form { flex: 1 1 auto; min-width: 0; }
+}

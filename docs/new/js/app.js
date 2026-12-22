@@ -654,6 +654,21 @@ function updateTop() {
   if (S.room === 'tea') place = 'Tea room · ' + (place || 'free chat');
   if (S.room === 'sounds') place = 'Sounds';
   $('#top-place').textContent = place; $('#top-place').hidden = !place;
+  // How far through the book prepared so far: a thin line under the header, and the welcome card.
+  const idx = story.index(story.p.seq);
+  const read = total ? Math.max(0, Math.min(1, (idx < 0 ? total : idx + (story.p.part || story.p.line ? 0.5 : 0)) / total)) : 0;
+  document.documentElement.style.setProperty('--read', read.toFixed(3));
+  const set = (id, t) => { const el = $(id); if (el && el.textContent !== t) el.textContent = t; };
+  if (j && total) {
+    set('#wake-kicker', 'Welcome back');
+    set('#wake-title', j.title);
+    set('#wake-sub', cur ? `Part ${cur.n} of ${story.seqs[total - 1].n}${cur.title?.en ? ' · ' + cur.title.en : ''}` : `All ${total} parts are told`);
+    set('#wake-cta', idx > 0 || story.p.part || story.p.line ? 'Continue' : 'Begin the story');
+  } else if (j) {
+    set('#wake-kicker', 'Welcome back'); set('#wake-title', j.title); set('#wake-sub', 'No pages are ready yet. Bring some in the Workshop.'); set('#wake-cta', 'Wake Grandma');
+  } else {
+    set('#wake-kicker', 'Welcome'); set('#wake-title', 'Grandma Storyteller'); set('#wake-sub', 'A warm voice tells you any book, in German and in English.'); set('#wake-cta', 'Meet Grandma');
+  }
 }
 function updateControls() {
   cfg = store.settings();
@@ -803,7 +818,7 @@ function wire() {
   });
 
   // The read-along panel always ends above the control bar.
-  const measure = () => { const r = document.documentElement.style; r.setProperty('--ctl-h', $('#controls').offsetHeight + 'px'); r.setProperty('--top-h', $('#top').offsetHeight + 'px'); };
+  const measure = () => { const r = document.documentElement.style; r.setProperty('--ctl-h', Math.round(window.innerHeight - $('#controls').getBoundingClientRect().top) + 'px'); r.setProperty('--top-h', $('#top').offsetHeight + 'px'); };
   measure(); window.addEventListener('resize', measure); const ro = new ResizeObserver(measure); ro.observe($('#controls')); ro.observe($('#top'));
 
   alive.init();
