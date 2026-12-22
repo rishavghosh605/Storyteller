@@ -1,0 +1,15 @@
+{
+  "name": "Grandma Storyteller",
+  "short_name": "Grandma",
+  "description": "A warm grandmother tells you any book, in German and in English.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#241626",
+  "theme_color": "#2a1c2c",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

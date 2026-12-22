@@ -770,3 +770,22 @@ body { transition: background 1.2s ease, color 1.2s ease; }
 @keyframes cloud-in { from { transform: translateY(8px) scale(.97); opacity: 0; } }
 .ctl:hover { transform: translateY(-1px); }
 @media (prefers-reduced-motion: reduce) { .cloud { animation: none; } .ctl:hover { transform: none; } }
+
+/* =====================================================================
+   BATCH F: app feel (installable), the picture in lamplight, tray hints
+   ===================================================================== */
+.paper::after { content: ""; position: absolute; inset: 12px 12px auto 12px; bottom: 44px; pointer-events: none; border-radius: 2px;
+  background: radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(90,50,30,.16) 100%), linear-gradient(120deg, rgba(255,236,190,.16), transparent 40%); mix-blend-mode: multiply; }
+body.room-tea .paper::after { opacity: .5; }
+#picture { transition: max-height .9s cubic-bezier(.3,.7,.2,1), filter 1.2s ease; filter: saturate(.96) contrast(1.02); }
+body.speaking #picture { filter: saturate(1.04) contrast(1.03); }
+
+/* standalone app: no pull-to-refresh bounce, no text selection on the stage */
+body { overscroll-behavior: none; }
+#stage, #controls, #top { -webkit-user-select: none; user-select: none; }
+.cloud-text, .tx-body { -webkit-user-select: text; user-select: text; }
+@media (display-mode: standalone) { #top { padding-top: max(12px, env(safe-area-inset-top)); } }
+
+/* the More tray shows the key for each button */
+.tray .ctl { min-width: 74px; }
+@media (hover: hover) { .ctl[title]:hover::after { content: none; } }
