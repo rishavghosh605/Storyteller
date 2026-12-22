@@ -25,9 +25,11 @@ const GROUPS = {
 const lastIn = {};
 
 export const sheetOpen = () => !$('#sheet').hidden;
+let cameFrom = null;
 export function closeSheet() {
   const open = !$('#sheet').hidden;
   $('#sheet').hidden = true;
+  if (open && cameFrom?.isConnected) cameFrom.focus({ preventScroll: true });
   if (open) voice.stop(); // a voice sample from Settings must not keep talking
   if (open && afterClose) { const f = afterClose; afterClose = null; f(); }
 }
@@ -36,7 +38,9 @@ export function openSheet(t, opts) {
   if (opts?.n) pic.n = opts.n;
   ctx.story.pause();
   shownTab = '';
+  if (!sheetOpen()) cameFrom = document.activeElement;
   $('#sheet').hidden = false;
+  $('.sheet-card').focus({ preventScroll: true });
   render();
 }
 export function initPanels(c) {
@@ -51,6 +55,12 @@ export function initPanels(c) {
   $('#tabs').onclick = e => { const b = e.target.closest('[data-group]'); if (b) { tab = lastIn[b.dataset.group] || GROUPS[b.dataset.group][0][0]; render(); } };
   $('#subtabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; render(); } };
   $('#sheet-close').onclick = closeSheet;
+  const card = $('.sheet-card'); card.tabIndex = -1;
+  let from = null, far = 0;
+  card.addEventListener('touchstart', e => { from = e.target.closest('#tabs') && e.touches.length === 1 ? e.touches[0].clientY : null; far = 0; }, { passive: true });
+  card.addEventListener('touchmove', e => { if (from === null) return; far = Math.max(0, e.touches[0].clientY - from); card.style.transform = `translateY(${far}px)`; }, { passive: true });
+  const letGo = () => { if (from === null) return; from = null; card.style.transform = ''; if (far > 90) closeSheet(); };
+  card.addEventListener('touchend', letGo); card.addEventListener('touchcancel', letGo);
   $('#sheet').addEventListener('mousedown', e => { if (e.target.id === 'sheet') closeSheet(); });
   document.addEventListener('paste', e => {
     if (!sheetOpen() || tab !== 'pictures') return;
@@ -214,6 +224,9 @@ async function renderContents(el) {
     <p class="hint">Tap a part to hear it. What a part is about appears once Grandma has told it, so nothing is given away.${chapters.length ? '' : ' Attach the book file under My books to see the chapters here.'}</p>
     ${many ? `<div class="row toc-tools"><button class="btn" id="toc-here">Where I am</button><button class="btn" id="toc-all">${tocOpen.keys.size >= groups.length ? 'Close all' : 'Open all'}</button></div>` : ''}
     <div class="toc">${html}</div>`;
+  const now = ctx.story.seq(p.seq) || seqs[0];
+  el.querySelector('h2').insertAdjacentHTML('afterend', `<button class="btn primary wide" id="toc-go">▶ Continue with part ${now.n}${now.title?.en ? ': ' + esc(now.title.en) : ''}</button>`);
+  $('#toc-go').onclick = () => { closeSheet(); if (!ctx.awake()) ctx.wake(); else ctx.goPart(now.n); };
   const wire = root => root.querySelectorAll('.toc-row').forEach(b => { b.onclick = () => ctx.goPart(+b.dataset.n); });
   wire(el);
   // A chapter's parts are only drawn when it is opened, so a long book stays light.

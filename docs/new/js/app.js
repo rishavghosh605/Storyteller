@@ -841,13 +841,22 @@ function wire() {
   document.addEventListener('click', () => { $('#pop').hidden = true; });
   document.addEventListener('pointerdown', () => { voice.unlock(); neural.unlock(); }, { once: true });
   voice.onStop(neural.stop);
-  $('#picture').onclick = () => { const lb = $('#lightbox'); lb.querySelector('img').src = $('#picture').src; lb.hidden = false; };
+  // Swipe the picture: to the left for "and then?", to the right to hear the sentence again.
+  let swipe = null, swiped = 0;
+  $('#picture').addEventListener('touchstart', e => { swipe = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
+  $('#picture').addEventListener('touchend', e => {
+    if (!swipe || !S.awake || S.room !== 'story') return;
+    const dx = e.changedTouches[0].clientX - swipe.x, dy = e.changedTouches[0].clientY - swipe.y; swipe = null;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < 1.6 * Math.abs(dy)) return;
+    swiped = Date.now(); act(dx < 0 ? 'next' : 'repeat');
+  });
+  $('#picture').onclick = () => { if (Date.now() - swiped < 500) return; const lb = $('#lightbox'); lb.querySelector('img').src = $('#picture').src; lb.hidden = false; };
   $('#lightbox').onclick = () => { $('#lightbox').hidden = true; };
   $('#album').onclick = () => { if (!nudge()) $('#album').hidden = true; };
   $('#btn-jar').onclick = () => wordJar();
 
   document.addEventListener('keydown', e => {
-    if (e.target.matches('input, textarea, select')) return;
+    if (e.target.matches('input, textarea, select') && !(e.key === 'Escape' && sheetOpen())) return;
     if (e.key === 'Escape') { if (!$('#more-tray').hidden) { $('#more-tray').hidden = true; $('#btn-more').setAttribute('aria-expanded', 'false'); } else if (!$('#lightbox').hidden) $('#lightbox').hidden = true; else if (sheetOpen()) closeSheet(); else if (!$('#texts').hidden) closeTexts(); return; }
     if (sheetOpen() || e.metaKey || e.ctrlKey || e.altKey) return;
     if (!S.awake) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); wake(); } return; }
