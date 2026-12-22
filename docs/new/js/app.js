@@ -39,6 +39,7 @@ const ICONS = {
   swap: '<path d="M4 8h14l-3-3M20 16H6l3 3"/>', send: '<path d="M4 12l16-8-6 16-3-6z"/>',
   more: '<circle cx="6" cy="12" r="1.600" fill="currentColor"/><circle cx="12" cy="12" r="1.600" fill="currentColor"/><circle cx="18" cy="12" r="1.600" fill="currentColor"/>',
   sound: '<path d="M4 9v6h4l5 4V5L8 9H4zM16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/>',
+  lamp: '<path d="M8 4h8l3 8H5zM12 12v7M8 20h8"/>',
   moon: '<path d="M20 14.500A8 8 0 1 1 9.500 4a6.500 6.500 0 0 0 10.500 10.500z"/>',
   pencil: '<path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/>',
 };
@@ -366,7 +367,7 @@ function setRoom(room) {
   body.classList.toggle('room-story', room === 'story');
   body.classList.toggle('room-sounds', room === 'sounds');
   $('#room-label').textContent = room === 'story' ? SWITCH.tea : SWITCH.story;
-  $('#btn-room').querySelector('[data-icon]').innerHTML = icon(room === 'story' ? 'tea' : 'book');
+  $('#btn-room').querySelector('[data-icon]').innerHTML = icon(room === 'story' ? 'tea' : 'lamp');
   ambience();
   $('#btn-room').title = room === 'story' ? `Put the book down and chat (say "${SWITCH.tea}")` : `Back to the story (say "${SWITCH.story}")`;
   // The microphone belongs to the sound corner while it is open (it records you there).
