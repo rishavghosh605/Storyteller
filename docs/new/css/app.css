@@ -830,3 +830,6 @@ body.asleep #eyes .eye { opacity: 1; transition: opacity 1.4s ease .6s; }
 body.stage-picture.speaking #head { animation: none; transform: none; }
 #granny { transform: none; }
 #mouth > * { transition: none; }
+
+/* The rug reaches back under the chair's feet, so she sits on it rather than behind it. */
+@media (min-width: 821px) { .rug { top: -13%; height: 100%; } }
