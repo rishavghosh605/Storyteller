@@ -50,3 +50,16 @@ test('the instruction teaches both marks and the study rule', () => {
   const t = claudeInstruction();
   for (const k of ['[[', '<sigh>', '<laugh>', '<breath>', 'Study view', 'no sound tags', 'you must also use the three sound tags', 'does its own'.length ? 'gets its own [[ ]] extras' : '']) assert.ok(t.includes(k), k);
 });
+test('study rows pair line with line and keep the pauses', () => {
+  const de = ['[[Ach.]]', 'Eins.', 'Zwei.', '', 'Drei.'], en = ['One.', '[[Oh.]]', 'Two.', '', 'Three.'];
+  assert.deepEqual(M.pairRows(de, en), [[1, 0], [2, 2], [null, null], [4, 4]]);
+});
+test('a batch is checked for broken or missing marks, and lists are cleaned', () => {
+  const head = '=== GRANDMA BATCH ===\njourney: x\n=== SEQUENCE 1 ===\ntitle_en: [[Oh]] a title\n';
+  const bad = parseBatch(head + '--- DE ---\n[[Ach.\n--- EN ---\n<sigh> Ah.\n--- RECAP ---\n[[Well,]] she sat.\n');
+  assert.equal(bad.sequences[0].title.en, 'Oh a title');
+  assert.equal(bad.sequences[0].recap, 'Well, she sat.');
+  assert.ok(bad.warnings.some(w => w.includes('not closed')) && bad.warnings.some(w => w.includes('sound tags in the English')));
+  const plain = parseBatch(head + '--- DE ---\nAch.\n--- EN ---\nAh.\n');
+  assert.ok(plain.warnings.some(w => w.includes('no [[ ]] marks')));
+});

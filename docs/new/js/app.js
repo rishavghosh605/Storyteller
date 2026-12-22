@@ -534,8 +534,18 @@ function renderTexts() {
   $('#tx-name').textContent = [seq.title?.de, seq.title?.en].filter(Boolean).join(' · ');
   const first = story.order(seq)[0];
   const sides = cfg.swapSides ? ['en', 'de'] : ['de', 'en'];
-  bodyEl.innerHTML = sides.map(lang => `<div class="tx-col" data-lang="${lang}"><h3>${lang === 'de' ? 'Deutsch' : 'English'}<em>${first === lang ? 'told first' : 'told second'}</em></h3>${
-    seq[lang].map((l, k) => !l ? '<p class="gap"></p>' : (cfg.study && !M.forStudy(l)) ? '' : `<p data-i="${k}">${wordsHTML(l, lang)}</p>`).join('')}</div>`).join('');
+  const head = lang => `<h3>${lang === 'de' ? 'Deutsch' : 'English'}<em>${first === lang ? 'told first' : 'told second'}</em></h3>`;
+  const line = (lang, k) => `<p data-i="${k}">${wordsHTML(seq[lang][k], lang)}</p>`;
+  if (cfg.study) {
+    // Studying: each German line sits next to its English one.
+    const [a, b] = sides;
+    const cell = (lang, k) => `<div class="tx-cell${lang === a ? ' left' : ''}" data-lang="${lang}">${k === null ? '' : line(lang, k)}</div>`;
+    bodyEl.innerHTML = sides.map(lang => `<div class="tx-head">${head(lang)}</div>`).join('') +
+      M.pairRows(seq[a], seq[b]).map(([i, k]) => (i === null && k === null) ? '<div class="tx-pause"></div>' : cell(a, i) + cell(b, k)).join('');
+  } else {
+    bodyEl.innerHTML = sides.map(lang => `<div class="tx-col" data-lang="${lang}">${head(lang)}${
+      seq[lang].map((l, k) => l ? line(lang, k) : '<p class="gap"></p>').join('')}</div>`).join('');
+  }
   syncStudy();
   bodyEl.dataset.n = seq.n;
   if (S.nowLine && S.nowLine.n === seq.n) markNow(S.nowLine.lang, S.nowLine.i);
@@ -543,7 +553,7 @@ function renderTexts() {
 function markNow(lang, i) {
   const bodyEl = $('#tx-body');
   bodyEl.querySelector('p.now')?.classList.remove('now');
-  const p = bodyEl.querySelector(`.tx-col[data-lang="${lang}"] p[data-i="${i}"]`);
+  const p = bodyEl.querySelector(`[data-lang="${lang}"] p[data-i="${i}"]`);
   if (p) { p.classList.add('now'); p.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
 }
 function markTexts(meta, lang) {
@@ -759,6 +769,11 @@ async function wake() {
 function wire() {
   paintIcons();
   $('#wake').onclick = wake;
+  // Ask the browser not to throw the library away when space runs low.
+  $('#wake').addEventListener('click', () => navigator.storage?.persist?.().catch(() => {}), { once: true });
+  setInterval(keepAwake, 1500);
+  document.addEventListener('visibilitychange', keepAwake);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
   $('#btn-play').onclick = () => act('toggle');
   $('#btn-next').onclick = () => act('next');
   $('#btn-repeat').onclick = () => act('repeat');
@@ -842,6 +857,18 @@ function wire() {
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden) store.sync().catch(() => {}); });
   window.addEventListener('pagehide', () => { store.sync().catch(() => {}); });
+}
+
+// The screen must not sleep in the middle of a story: a dark phone often stops the voice.
+let wakeLock = null, wakeAsking = false, wakeRefused = 0;
+async function keepAwake() {
+  const want = !document.hidden && (story.playing || S.speaking);
+  if (want && !wakeLock && !wakeAsking && navigator.wakeLock && Date.now() - wakeRefused > 30000) {
+    wakeAsking = true;
+    try { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); }
+    catch { wakeRefused = Date.now(); /* battery saver, or not allowed: the story still plays */ }
+    wakeAsking = false;
+  } else if (!want && wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
 }
 
 async function boot(again) {

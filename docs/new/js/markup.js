@@ -32,3 +32,21 @@ export function pieces(t, study) {
   }
   return out;
 }
+
+/** Study view in rows: the two tellings side by side, block by block (blocks are split by empty lines).
+    Returns [indexInA, indexInB] pairs; null in a slot means no line there, [null, null] is a pause. */
+export function pairRows(a, b) {
+  const blocks = ls => {
+    const out = [[]];
+    ls.forEach((l, i) => { if (!l) { if (out[out.length - 1].length) out.push([]); } else if (forStudy(l)) out[out.length - 1].push(i); });
+    return out.filter(x => x.length);
+  };
+  let A = blocks(a), B = blocks(b);
+  if (A.length !== B.length) { A = [A.flat()]; B = [B.flat()]; }
+  const rows = [];
+  A.forEach((x, k) => {
+    if (k) rows.push([null, null]);
+    for (let i = 0; i < Math.max(x.length, B[k].length); i++) rows.push([x[i] ?? null, B[k][i] ?? null]);
+  });
+  return rows;
+}

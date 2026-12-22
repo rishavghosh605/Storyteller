@@ -35,3 +35,5 @@ Free, static (GitHub Pages), no account, no live AI, no API key. Phone and compu
 
 ## Batches so far
 A foundation (type, header with progress line, floating dock, framed picture, welcome) · B study view and marks · C sheets, buttons, cards, shelf, focus rings · D Texts panel, Sound corner, phone fixes (tea room dock, sideways overflow).
+
+G reliability and study: screen stays awake while she tells, offline app shell (sw.js, network first), storage persistence, study view in paired rows, import checks for the marks.
