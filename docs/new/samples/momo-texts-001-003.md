@@ -7,7 +7,7 @@ pages: 6-7
 title_de: Die alten Städte
 title_en: The old cities
 --- DE ---
-[[Ach ja.]] <sigh> Wir gehen weit zurück.
+[[Ach ja.]] Wir gehen weit zurück.
 In eine alte, alte Zeit.
 Die Menschen sprechen noch ganz andere Sprachen.
 
@@ -21,7 +21,7 @@ Auf den Plätzen treffen sich die Leute.
 Sie reden und hören zu.
 
 [[Aber das Schönste, weißt du, was das ist?]] [wait]
-<breath> Die großen Theater.
+Die großen Theater.
 Sie sind ganz aus Stein gebaut.
 Die Sitzreihen liegen wie Stufen übereinander.
 Wie in einem großen Trichter.

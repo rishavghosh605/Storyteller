@@ -144,7 +144,7 @@ async function say(text, lang, meta = {}) {
   const parts = meta.seq ? [text] : voice.sentences(text);
   let r = 'end', offset = 0;
   for (let k = 0; k < parts.length; k++) {
-    const part = heard(parts[k], lang);
+    const part = M.forVoice(parts[k]);
     const base = offset;
     const voiceName = de ? cfg.voiceDe : cfg.voiceEn;
     const slow = de && (cfg.slowDe || meta.slow);
@@ -186,17 +186,12 @@ function silentNote(lang) {
   toast(has ? 'No sound came out. Tap the page once, then check the volume.' : `This device has no ${lang === 'de' ? 'German' : 'English'} voice, so I show the words without sound. See Settings.`, 6000);
 }
 // With a neural voice, coming lines are made while the current one plays, so there is no gap.
-// What the voice is given: Supertonic acts the sound tags; every other voice must not read them aloud.
-function heard(text, lang) {
-  const n = neural.parse(lang === 'de' ? cfg.voiceDe : cfg.voiceEn);
-  return M.forVoice(text, !!(n && n.engine === 'supertonic' && neural.ENGINES[n.engine].lang === lang));
-}
 function prepare(text, lang) {
   if (!text) return;
   const n = neural.parse(lang === 'de' ? cfg.voiceDe : cfg.voiceEn);
   if (!n || neural.ENGINES[n.engine].lang !== lang) return;
   const rate = lang === 'de' ? cfg.rateDe * (cfg.slowDe ? 0.72 : 1) : cfg.rateEn;
-  try { neural.prepare(heard(text, lang), { ...n, rate }); } catch { /* she will make it when needed */ }
+  try { neural.prepare(M.forVoice(text), { ...n, rate }); } catch { /* she will make it when needed */ }
 }
 // Start loading the chosen neural voices, so they are ready by the time she speaks.
 function warmVoices() {
@@ -520,7 +515,7 @@ function openTexts() {
 }
 function closeTexts() { $('#texts').hidden = true; updateControls(); }
 function wordsHTML(line, lang) {
-  return M.pieces(line, cfg.study).map(p => p.sfx ? `<em class="sfx">${esc(p.sfx)}</em>` : `<span class="w" data-lang="${lang}">${esc(p.w)}</span>`).join(' ');
+  return M.pieces(line, cfg.study).map(p => `<span class="w" data-lang="${lang}">${esc(p.w)}</span>`).join(' ');
 }
 function syncStudy() {
   const on = !!cfg.study, b = $('#tx-study');

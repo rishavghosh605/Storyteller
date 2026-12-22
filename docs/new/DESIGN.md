@@ -27,8 +27,8 @@ Free, static (GitHub Pages), no account, no live AI, no API key. Phone and compu
 
 ## Study view and marks (the /new route)
 - `[[ ... ]]` wraps anything Grandma adds that is not the book's own content, in German or English.
-- `<laugh>`, `<sigh>`, `<breath>` are sound tags in the German lines. Only the Supertonic voice acts them out; every other voice has them removed before speaking.
-- Texts panel, **Study** switch: on, both marks are hidden and German and English are plain translations of each other. Off, additions stay, and sound tags show as small notes.
+- Sound tags (`<laugh>`, `<sigh>`, `<breath>`) were tried and dropped at the user's request. Old texts that carry them have them removed.
+- Texts panel, **Study** switch: on, the additions are hidden and German and English are plain translations of each other. Off, additions stay.
 - The speech cloud and word lists never show tags or brackets.
 - Claude's standing instruction teaches both marks (copy it again under Workshop, Set once).
 - Files made with the old instruction still work in both routes. Files with marks show the brackets in the current app at `/`.

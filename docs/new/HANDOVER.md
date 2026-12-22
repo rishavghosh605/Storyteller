@@ -15,10 +15,10 @@ Paste the "Start message" at the bottom into a fresh session. Everything else is
 A foundation (Fraunces and Inter type, header with progress line, floating dock, framed picture, welcome panel) · B Study view and marks · C sheets, tabs, buttons, cards, shelf, focus rings · D Texts panel, Sound corner, phone fixes (sideways overflow from the body grid column, tea room dock) · E welcome panel, picture slides left when Texts open, calmer room changes, prompts · F app icon, web app manifest, picture lighting (this batch).
 
 ## Marks and Study view (built)
-- `[[ ... ]]` wraps Grandma's own additions in German and English. `<laugh> <sigh> <breath>` are sound tags in German lines; only Supertonic acts them, other voices get them removed (`heard()` in app.js, `forVoice` in `docs/new/js/markup.js`).
+- `[[ ... ]]` wraps Grandma's own additions in German and English. Sound tags were tried and dropped: the user did not want them. Do not add them again.
 - Texts panel has a Study switch: on hides both marks so German and English are plain translations. The cloud and word lists never show marks.
-- The Claude instruction (`claudeInstruction()` in `docs/new/js/format.js`) now REQUIRES German feelings in `[[ ]]` and 2 to 5 sound tags per sequence; each texts request ends with a reminder. The user must copy the instruction again (Workshop, Set once).
-- Unverified: real Claude output following these rules, and Supertonic really acting the tags (its public ONNX assets may not support them; the Settings > Voices tag test box exists for that).
+- The Claude instruction (`claudeInstruction()` in `docs/new/js/format.js`) now REQUIRES German feelings in `[[ ]]`; each texts request ends with a reminder. The user must copy the instruction again (Workshop, Set once).
+- Unverified: real Claude output following these rules.
 
 ## Painted Grandma (built)
 She and the cat are ChatGPT pictures in `docs/new/art/`: `base`, patches for the eyes and four mouths, `tea` (hands and cup, shown in the tea room) and `cat`. `tools/grandma-art.py` cuts them all from the source PNGs, which are in the user's Downloads and not in the repo. It aligns each edit to the base, and keys out the green on the cat. `#eyes` and `#mouth .m-*` keep blinking, mouth levels and sleeping working. Painted eyes do not glance around or lift brows, head moves are small leans of the whole picture, and the cat lifts a little instead of opening its eyes. Nothing else needs generating.

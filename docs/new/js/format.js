@@ -104,7 +104,6 @@ export function parseBatch(text) {
       const count = (l, re) => (l.match(re) || []).length;
       const open = [...seq.de, ...seq.en].find(l => count(l, /\[\[/g) !== count(l, /\]\]/g));
       if (open) res.warnings.push(`Sequence ${b.n}: a [[ ]] mark is not closed on its line ("${open.slice(0, 40)}"). Study view will show that addition.`);
-      if (seq.en.some(l => /<\s*(laugh|sigh|breath)\s*>/i.test(l))) res.warnings.push(`Sequence ${b.n} has sound tags in the English. They are never acted there; ask Claude to remove them.`);
       if (!seq.de.length) res.warnings.push(`Sequence ${b.n} has no German text.`);
       if (!seq.en.length) res.warnings.push(`Sequence ${b.n} has no English text.`);
       const bad = [...seq.de, ...seq.en].find(l => /tea\s?time|story\s?time/i.test(l));
@@ -146,7 +145,7 @@ export function textRequest(journey, ranges, firstN, opts = {}) {
     if (opts.includeText && r.text) { L.push('SOURCE TEXT:'); L.push(r.text); L.push(''); }
   });
   L.push('');
-  L.push('Reminder: put every addition of Grandma\'s own in [[ ]] in both tellings, give the German its own feelings too, and use the sound tags <sigh>, <laugh> and <breath> in the German lines of every sequence.');
+  L.push('Reminder: put every addition of Grandma\'s own in [[ ]] in both tellings, and give the German its own feelings too.');
   L.push(`Give me one file named ${journey.id}-texts-${pad3(firstN)}-${pad3(lastN)}.md.`);
   return L.join('\n');
 }
@@ -173,7 +172,7 @@ export function pictureRequest(journey, seqs) {
 // ---------- standing instructions ----------
 // When each instruction text last changed. Change the date whenever the text changes
 // (a test fails if the text changes and the date does not).
-export const INSTRUCTIONS_UPDATED = { claude: '2026-12-22T12:00:00Z', chatgpt: '2026-11-14T14:50:00Z' };
+export const INSTRUCTIONS_UPDATED = { claude: '2026-12-22T23:45:00Z', chatgpt: '2026-11-14T14:50:00Z' };
 export const stamp = text => { let h = 5381; for (let i = 0; i < text.length; i++) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0; return h.toString(36); };
 export function ago(date, now = Date.now()) {
   const min = Math.max(0, Math.round((now - new Date(date).getTime()) / 60000));
@@ -211,8 +210,7 @@ The app has a Study view that shows the German and the English as plain translat
 - Put every addition inside double square brackets, for example [[Hmm.]] or [[Oh, I like her already.]] or [[And do you know who lives there, my dear?]]. This covers small sounds, feelings, sensory touches, questions to the listener, and any sentence that does not retell the book. The brackets can sit inside a line, or wrap a whole line. Never nest them.
 - Everything outside [[ ]] is the book's own content. If someone deletes every [[ ]] part from both tellings, the German and the English must tell the same things in the same order, as translations of each other.
 - Both tellings must be alive with Grandma's feeling. Do not leave the German plain: it gets its own [[ ]] extras too (a feeling, a small sound, a gentle remark), about one for every four or five lines, just like the English.
-- In the German telling you must also use the three sound tags, written exactly <laugh>, <sigh> and <breath>. A voice acts them out as a sound, they are not words. Use them in every sequence, two to five times, where a real grandmother would: a soft <sigh> before something sad, a little <laugh> after something funny or sweet, a <breath> before a big moment or a long sentence. Spread them out, never two in a row, never alone on a line without words. Use no other tags. Use no sound tags in the English telling.
-- A line may have both: "<sigh> [[Ach ja.]] Da steht sie." A sound tag may also sit inside [[ ]].
+- Use no tags such as <laugh> or <sigh> anywhere. The voice does not act them.
 
 German telling (section DE):
 - Natural, correct, simple spoken German, as a German grandmother from Germany would tell it. Keep the important words of the book (its nouns, verbs and names), so the listener meets the book's own vocabulary.
@@ -247,9 +245,9 @@ pages: <first page>-<last page>
 title_de: <short German title>
 title_en: <short English title>
 --- DE ---
-<German telling, one breath per line, additions in [[ ]], sound tags like <sigh> allowed>
+<German telling, one breath per line, additions in [[ ]]>
 --- EN ---
-<English telling, one breath per line, additions in [[ ]], no sound tags>
+<English telling, one breath per line, additions in [[ ]]>
 --- NOUNS ---
 der Mond = the moon
 --- WORDS ---
