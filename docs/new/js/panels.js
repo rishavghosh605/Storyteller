@@ -628,13 +628,18 @@ async function renderSettings(el) {
   };
   const left = store.tokenDaysLeft();
   const tokenNote = left === null ? 'Optional. Enter the date GitHub showed you, and the app warns you two weeks before.' : left <= 0 ? 'This token has expired. Make a new one on GitHub and paste it above.' : `Expires in ${left} day${left === 1 ? '' : 's'}.` + (left <= 14 ? ' Make a new one on GitHub soon and paste it above.' : '');
-  const short = n => (n || '').replace(/^Microsoft\s+/, '').replace(/\s+Online \(Natural\).*$/, '').replace(/\s+-\s+.*$/, '') || 'none';
+  const short = n => (n || '').replace(/^Microsoft\s+/, '').replace(/\s+Online \(Natural\).*$/, '').replace(/\s+-\s+.*$/, '') || 'no voice on this device';
   const pickName = (lang, chosen) => N.label(chosen) || short((voice.pickVoice(lang, chosen) || {}).name);
   const level = ctx.sounds.level();
   const loud = v => (v <= 0 ? 'off' : v < 0.34 ? 'quiet' : v < 0.67 ? 'medium' : 'loud');
   const savedIn = { browser: 'this browser only', github: 'GitHub', folder: 'a folder on this computer' }[s.backend];
   const fold = (id, title, summary, body) => `<details class="fold" data-fold="${id}" ${openFold === id ? 'open' : ''}><summary><b>${title}</b><span>${summary}</span></summary><div class="fold-body">${body}</div></details>`;
   el.innerHTML = `<h2>Settings</h2>
+    <div class="step everyday">
+      <div class="set"><span>Text size</span><div class="seg" role="radiogroup" aria-label="Text size">${[['s', 'Small'], ['m', 'Medium'], ['l', 'Large']].map(([v, n]) => `<button role="radio" data-size-pick="${v}" aria-checked="${(s.textSize || 'm') === v}">${n}</button>`).join('')}</div></div>
+      <div class="set"><span>German speed</span><div class="slide"><small>slower</small><input id="st-rate-de" type="range" min="0.5" max="1.05" step="0.05" value="${s.rateDe}" aria-label="German speed"><small>faster</small></div></div>
+      <div class="set"><span>Room sounds <em class="hint" id="st-level-word">${loud(level)}</em></span><div class="slide"><small>off</small><input id="st-level" type="range" min="0" max="1" step="0.05" value="${level}" aria-label="Room sounds"><small>loud</small></div></div>
+    </div>
     ${fold('voices', 'Voices', `${esc(pickName('en', s.voiceEn))} · ${esc(pickName('de', s.voiceDe))}`, `
       <div class="kv">
         <label>English</label><div class="row"><select id="st-en">${opts('en', s.voiceEn)}</select><button class="btn" data-test="en">Listen</button></div>
@@ -643,10 +648,6 @@ async function renderSettings(el) {
         <label>Depth</label><input id="st-pitch-en" type="range" min="0.6" max="1.2" step="0.05" value="${s.pitchEn}">
         <label>German</label><div class="row"><select id="st-de">${opts('de', s.voiceDe)}</select><button class="btn" data-test="de">Listen</button></div>
         <label></label><span class="hint" id="st-note-de">${esc(neuralNote(s.voiceDe))}</span>
-        <label></label><details id="st-tags"><summary>Try expression tags (German, Supertonic only, experimental)</summary>
-          <p class="hint">Supertone lists &lt;laugh&gt;, &lt;breath&gt; and &lt;sigh&gt; for this voice. Type a sentence with one and press Listen. If you hear the word itself spoken, this version does not support the tag.</p>
-          <div class="row"><input id="st-tagtext" type="text" size="40" value="Ach ja, das war ein langer Tag. &lt;sigh&gt; Aber es war sch&ouml;n. &lt;laugh&gt;"><button class="btn" id="st-tagbtn">Listen</button></div></details>
-        <label>Speed</label><input id="st-rate-de" type="range" min="0.5" max="1.05" step="0.05" value="${s.rateDe}">
       </div>
       <details><summary>Tips for a warmer voice</summary>
         <p>The star marks my pick. Slower and a little deeper sounds more like a grandmother.</p>
@@ -654,11 +655,7 @@ async function renderSettings(el) {
         <p><b>Computer:</b> open this page in <b>Microsoft Edge</b>. Its “Online (Natural)” voices are the best free ones: Seraphina, Katja or Amala for German; Sonia, Libby or Emma for English.</p>
         <p><b>iPhone, iPad, Mac:</b> in the system settings under Accessibility, Spoken Content, Voices, download an “Enhanced” or “Premium” voice for German and English. Then reload this page.</p>
         <p><b>Android:</b> install the German voice data in the phone's text-to-speech settings.</p></details>`)}
-    ${fold('room', 'The room', `sounds ${loud(level)} · picture ${s.drift ? 'moves gently' : 'stays still'}`, `
-      <div class="kv">
-        <label>Room sounds</label><div class="row"><input id="st-level" type="range" min="0" max="1" step="0.05" value="${level}"><span class="hint" id="st-level-word">${loud(level)}</span></div>
-      </div>
-      <p class="hint">A fire, a page turning, a teacup. All the way left is off.</p>
+    ${fold('room', 'The room', `picture ${s.drift ? 'moves gently' : 'stays still'}`, `
       <p><label class="check"><input type="checkbox" id="st-drift" ${s.drift ? 'checked' : ''}> The picture drifts slowly while she tells</label></p>`)}
     ${fold('talk', 'Talking with Grandma', `${s.waitForMe ? 'she waits for me' : 'she goes on by herself'} · I speak ${s.micLang.startsWith('de') ? 'German' : 'English'}`, `
       ${earsSupported ? '' : '<div class="note warn">This browser cannot listen. Use Chrome, Edge or Safari for voice. The buttons do everything too.</div>'}
@@ -686,7 +683,9 @@ async function renderSettings(el) {
       </div>
       <p><label class="check"><input type="radio" name="be" value="folder" ${s.backend === 'folder' ? 'checked' : ''} ${window.showDirectoryPicker ? '' : 'disabled'}> In a folder on this computer ${window.showDirectoryPicker ? '' : '(needs Chrome or Edge on a computer)'}</label></p>
       <div id="st-folder" ${s.backend === 'folder' ? '' : 'hidden'}><div class="row"><button class="btn" id="st-pick">Choose the folder</button><span class="hint" id="st-folder-name"></span></div><p class="hint">The browser asks for permission again each time you open the app.</p></div>
-      <div class="row"><button class="btn primary" id="st-sync">Save and sync now</button><span id="st-sync-msg" class="hint"></span></div>`)}`;
+      <div class="row"><button class="btn primary" id="st-sync">Save and sync now</button><span id="st-sync-msg" class="hint"></span></div>`)}
+    <details class="fold keys"><summary><b>Keyboard</b><span>shortcuts on a computer</span></summary><div class="fold-body"><dl>${[['Space', 'Tell or pause'], ['→', 'And then?'], ['←', 'Say that sentence again'], ['T', 'Read along'], ['C', 'Speech cloud'], ['M', 'Microphone'], ['Esc', 'Close what is open']].map(([key, what]) => `<div><dt><kbd>${key}</kbd></dt><dd>${what}</dd></div>`).join('')}</dl></div></details>`;
+  el.querySelectorAll('[data-size-pick]').forEach(b => { b.onclick = () => { save({ textSize: b.dataset.sizePick }); el.querySelectorAll('[data-size-pick]').forEach(o => o.setAttribute('aria-checked', String(o === b))); }; });
   // Only one section is open at a time, and the app remembers which.
   el.querySelectorAll('.fold').forEach(d => { d.ontoggle = () => { if (d.open) { openFold = d.dataset.fold; el.querySelectorAll('.fold').forEach(o => { if (o !== d) o.open = false; }); } else if (openFold === d.dataset.fold) openFold = ''; }; });
   const save = patch => { store.saveSettings(patch); ctx.updateControls(); };
@@ -719,13 +718,6 @@ async function renderSettings(el) {
       }
     };
   });
-  $('#st-tagbtn').onclick = async () => {
-    const c = store.settings(), n = N.parse(c.voiceDe);
-    if (!n || n.engine !== 'supertonic') { ctx.toast('Choose a Supertonic voice for German first.', 5000); return; }
-    N.unlock(); voice.stop();
-    try { await N.load('supertonic'); } catch { /* the note under the list says why */ }
-    if ((await N.speak($('#st-tagtext').value, { ...n, rate: c.rateDe })) === 'fallback') ctx.toast('The Supertonic voice is not ready yet. See the note under the list.', 5000);
-  };
   $('#st-mic').onchange = e => { save({ micLang: e.target.value }); if (ctx.ears.on) { ctx.ears.stop(); ctx.setMic(true); } };
   $('#st-wait').onchange = e => save({ waitForMe: e.target.checked });
   $('#st-glue').onchange = e => save({ glue: e.target.checked });

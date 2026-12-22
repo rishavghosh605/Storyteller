@@ -713,6 +713,7 @@ function updateControls() {
   // A dot on "More" when something inside it is switched away from its usual state.
   $('#more-dot').hidden = !((cfg.mic && ears.on) || cfg.meanings || cfg.slowDe || S.lastOne || !cfg.cloud);
   body.classList.toggle('no-cloud', !cfg.cloud);
+  body.dataset.text = cfg.textSize || 'm';
   body.classList.toggle('drift', !!cfg.drift);
   body.classList.toggle('meanings', cfg.meanings);
   if (ears.error) { toast(ears.error, 6000); ears.error = ''; }
