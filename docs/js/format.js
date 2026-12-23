@@ -1,4 +1,4 @@
-import { forEye } from './markup.js';
+import { forEye, forStudy } from './markup.js';
 // The batch file format, the requests the app writes for Claude,
 // and the standing instructions for Claude and ChatGPT.
 // Pure functions: no browser needed, so they are easy to test.
@@ -106,6 +106,12 @@ export function parseBatch(text) {
       if (open) res.warnings.push(`Sequence ${b.n}: a [[ ]] mark is not closed on its line ("${open.slice(0, 40)}"). Study view will show that addition.`);
       if (!seq.de.length) res.warnings.push(`Sequence ${b.n} has no German text.`);
       if (!seq.en.length) res.warnings.push(`Sequence ${b.n} has no English text.`);
+      if (/^paired/i.test(b.head.lines || '')) {
+        // Claude says both tellings go line for line. Believe it only if the counts agree.
+        const counts = ls => ls.map(l => (l ? (forStudy(l) ? 1 : 0) : '|')).join('').split('|').map(x => x.replace(/0/g, '').length).filter(Boolean).join();
+        if (counts(seq.de) === counts(seq.en)) seq.paired = true;
+        else res.warnings.push(`Sequence ${b.n}: German and English do not go line for line, so Study view will match them by itself. You can ask Claude to check this sequence.`);
+      }
       const bad = [...seq.de, ...seq.en].find(l => /tea\s?time|story\s?time/i.test(l));
       if (bad) res.warnings.push(`Sequence ${b.n} uses a switch word inside the story ("${bad.slice(0, 40)}"). Ask Claude to rephrase that line.`);
       res.sequences.push(seq);
@@ -172,7 +178,7 @@ export function pictureRequest(journey, seqs) {
 // ---------- standing instructions ----------
 // When each instruction text last changed. Change the date whenever the text changes
 // (a test fails if the text changes and the date does not).
-export const INSTRUCTIONS_UPDATED = { claude: '2026-12-22T23:45:00Z', chatgpt: '2026-11-14T14:50:00Z' };
+export const INSTRUCTIONS_UPDATED = { claude: '2026-12-23T07:45:00Z', chatgpt: '2026-11-14T14:50:00Z' };
 export const stamp = text => { let h = 5381; for (let i = 0; i < text.length; i++) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0; return h.toString(36); };
 export function ago(date, now = Date.now()) {
   const min = Math.max(0, Math.round((now - new Date(date).getTime()) / 60000));
@@ -212,6 +218,12 @@ The app has a Study view that shows the German and the English as plain translat
 - Both tellings must be alive with Grandma's feeling. Do not leave the German plain: it gets its own [[ ]] extras too (a feeling, a small sound, a gentle remark), about one for every four or five lines, just like the English.
 - Use no tags such as <laugh> or <sigh> anywhere. The voice does not act them.
 
+LINE FOR LINE (the Study view depends on this)
+- Delete every [[ ]] part, and then every line that has nothing left. Now both tellings have exactly the same number of lines in every paragraph (the lines between two empty lines), and line 1 tells what line 1 tells, line 2 what line 2 tells, and so on.
+- If one language needs two short sentences where the other needs one, keep both on that one line.
+- Anything said in only one language is an addition and goes inside [[ ]].
+- Count before you answer. Then write "lines: paired" under the titles of the sequence.
+
 German telling (section DE):
 - Natural, correct, simple spoken German, as a German grandmother from Germany would tell it. Keep the important words of the book (its nouns, verbs and names), so the listener meets the book's own vocabulary.
 - Very short lines: at most about 8 words per line. Main clauses first. Split long sentences.
@@ -244,6 +256,7 @@ ref: <ref from the request, unchanged>
 pages: <first page>-<last page>
 title_de: <short German title>
 title_en: <short English title>
+lines: paired
 --- DE ---
 <German telling, one breath per line, additions in [[ ]]>
 --- EN ---

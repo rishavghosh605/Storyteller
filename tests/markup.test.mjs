@@ -74,3 +74,13 @@ test('the archived first version also reads the marks cleanly', async () => {
   const r = f.parseBatch(readFileSync(new URL('../docs/samples/momo-texts-001-003.md', import.meta.url), 'utf8'));
   assert.deepEqual(r.warnings, []);
 });
+test('texts written line for line are paired by number, and only when the counts agree', () => {
+  const head = '=== GRANDMA BATCH ===\njourney: x\n=== SEQUENCE 1 ===\nlines: paired\n--- DE ---\n';
+  const good = parseBatch(head + 'Ja.\nDas ist ein sehr, sehr langer deutscher Satz.\n\n[[Hmm.]]\nNein.\n--- EN ---\nYes, this first one is told at great length here.\n[[Oh my.]]\nShort.\n\nNo.\n');
+  const s = good.sequences[0];
+  assert.equal(s.paired, true);
+  assert.deepEqual(M.pairRows(s.de, s.en, { paired: s.paired }), [[[0], [0]], [[1], [2]], [[], []], [[4], [4]]]);
+  const bad = parseBatch(head + 'Eins.\nZwei.\n--- EN ---\nOne.\n');
+  assert.ok(!bad.sequences[0].paired);
+  assert.ok(bad.warnings.some(w => w.includes('line for line')));
+});

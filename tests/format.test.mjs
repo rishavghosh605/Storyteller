@@ -145,7 +145,7 @@ test('the tea room answers from what was told, and never looks ahead', () => {
 
 test('instruction dates are kept up to date', () => {
   // If this fails, an instruction text changed: set its new date in INSTRUCTIONS_UPDATED, then update the stamp here.
-  const pinned = { claude: ['iu9b6h', '2026-12-22T23:45:00Z'], chatgpt: ['b0fz10', '2026-11-14T14:50:00Z'] };
+  const pinned = { claude: ['1p2zo0r', '2026-12-23T07:45:00Z'], chatgpt: ['b0fz10', '2026-11-14T14:50:00Z'] };
   assert.deepEqual([stamp(claudeInstruction()), INSTRUCTIONS_UPDATED.claude], pinned.claude);
   assert.deepEqual([stamp(chatgptInstruction()), INSTRUCTIONS_UPDATED.chatgpt], pinned.chatgpt);
   const now = Date.parse('2026-11-14T16:50:00Z');

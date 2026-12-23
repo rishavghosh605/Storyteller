@@ -1,3 +1,4 @@
+import { REVIEWED, fingerprint } from './reviewed.js';
 // The extra marks a told line can carry, and what each place does with them.
 //
 //   [[ ... ]]   Grandma's own additions: "Mm", a small question, an added sentence.
@@ -80,7 +81,9 @@ function align(a, b, lex, aIsGerman) {
 
 /** Study view in rows: the two tellings side by side, block by block (blocks are split by empty lines).
     Each row is [indexesInA, indexesInB]; a row with both empty is a pause. */
-export function pairRows(a, b, { words, aIsGerman = true } = {}) {
+export function pairRows(a, b, { words, paired, aIsGerman = true } = {}) {
+  const checked = REVIEWED[fingerprint(...(aIsGerman ? [a, b] : [b, a]))];
+  if (checked) return checked.map(([de, en]) => (aIsGerman ? [de, en] : [en, de]));
   const lex = lexicon(words);
   const blocks = ls => {
     const out = [[]];
@@ -88,11 +91,14 @@ export function pairRows(a, b, { words, aIsGerman = true } = {}) {
     return out.filter(x => x.length);
   };
   let A = blocks(a), B = blocks(b);
+  // Written line for line: line n tells line n, so there is nothing to guess.
+  const level = paired && A.length === B.length && A.every((x, k) => x.length === B[k].length);
   if (A.length !== B.length) { A = [A.flat()]; B = [B.flat()]; }
   const rows = [];
   A.forEach((x, k) => {
     if (k) rows.push([[], []]);
     const y = B[k] || [];
+    if (level) { x.forEach((i, n) => rows.push([[i], [y[n]]])); return; }
     for (const [i, da, j, db] of align(x.map(n => forStudy(a[n])), y.map(n => forStudy(b[n])), lex, aIsGerman)) rows.push([x.slice(i, i + da), y.slice(j, j + db)]);
   });
   return rows;

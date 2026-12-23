@@ -39,7 +39,7 @@ export function matchingLine(seq, lang, i) {
   const from = clean(seq?.[lang]), to = clean(seq?.[other]);
   if (!from[i] || !to.some(Boolean)) return '';
   const plain = t => t.replace(/\s*\[[^\]]*\]/g, '').trim();
-  const row = pairRows(seq[lang], seq[other], { words: seq.words, aIsGerman: lang === 'de' }).find(r => r[0].includes(i));
+  const row = pairRows(seq[lang], seq[other], { words: seq.words, paired: seq.paired, aIsGerman: lang === 'de' }).find(r => r[0].includes(i));
   if (row?.[1].length) return row[1].map(k => plain(to[k])).join(' ');
   const blocks = lines => { const out = [[]]; lines.forEach((l, k) => { if (l) out[out.length - 1].push(k); else if (out[out.length - 1].length) out.push([]); }); return out.filter(b => b.length); };
   const A = blocks(from), B = blocks(to);
