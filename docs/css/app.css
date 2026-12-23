@@ -918,3 +918,9 @@ button:active:not(:disabled), label.btn:active { scale: .97; }
 #more-tray.tray { background: rgba(36,24,34,.97); }
 /* before there is a book there is nothing to prepare or look at */
 body.nobook #btn-workshop, body.nobook #btn-images { display: none; }
+
+/* The one question that interrupts: GitHub no longer accepts the token. */
+.ask-token { border: 0; border-radius: 18px; padding: 22px 24px; width: min(420px, 92vw); background: var(--paper); color: var(--ink); font: 15.5px/1.5 var(--sans); box-shadow: 0 30px 80px rgba(0,0,0,.5); }
+.ask-token::backdrop { background: rgba(20,12,22,.6); }
+.ask-token h2 { font: 600 21px var(--serif); margin: 0 0 8px; } .ask-token p { margin: 8px 0; } .ask-token a { color: inherit; }
+.ask-token form { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }

@@ -36,12 +36,13 @@ export function closeSheet() {
 export function openSheet(t, opts) {
   tab = t || tab;
   if (opts?.n) pic.n = opts.n;
+  if (opts?.fold) openFold = opts.fold;
   ctx.story.pause();
   shownTab = '';
   if (!sheetOpen()) cameFrom = document.activeElement;
   $('#sheet').hidden = false;
   $('.sheet-card').focus({ preventScroll: true });
-  render();
+  return render(); // done when the page is there
 }
 export function initPanels(c) {
   ctx = c;

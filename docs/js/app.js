@@ -742,13 +742,24 @@ export async function copy(text, okMsg = 'Copied.') {
     ta.remove();
   }
 }
+// GitHub answered "401 Bad credentials": the token has expired or was withdrawn.
+const tokenRefused = () => store.settings().backend === 'github' && /GitHub 401/.test(store.syncState.error);
+let askedFor = null; // the token I was already asked about, so the box does not come back at every save
+function askForToken(again) {
+  const d = $('#token-dialog'), token = store.settings().ghToken;
+  if (!tokenRefused()) { if (d.open && !store.syncState.busy) d.close(); return; }
+  if (d.open || sheetOpen() || (!again && askedFor === token)) return; // in Settings the message is shown there
+  askedFor = token;
+  d.returnValue = '';
+  d.showModal();
+}
 function syncBadge() {
   const b = $('#sync-badge'), st = store.syncState, be = store.settings().backend;
   if (be === 'browser') { b.hidden = true; return; }
   const days = store.tokenDaysLeft();
   const tokenSoon = days !== null && days <= 14;
   b.hidden = false; b.classList.toggle('err', !!st.error); b.classList.toggle('warn', !st.error && tokenSoon);
-  b.textContent = st.busy ? 'Saving…' : st.error ? 'Not saved: tap'
+  b.textContent = st.busy ? 'Saving…' : tokenRefused() ? 'Token expired: tap' : st.error ? 'Not saved: tap'
     : tokenSoon ? (days <= 0 ? 'Token has expired: tap' : `Token expires in ${days} day${days === 1 ? '' : 's'}`)
     : st.last ? `Saved ${ago(st.last)}` : (be === 'github' ? 'Saved to GitHub' : 'Saved to folder');
   b.title = st.error || (be === 'github' ? 'Saved in your GitHub repository' : 'Saved in your folder');
@@ -819,7 +830,12 @@ function wire() {
   $('#btn-workshop').onclick = () => openSheet('texts');
   $('#btn-images').onclick = () => openSheet('images');
   $('#btn-settings').onclick = () => openSheet('settings');
-  $('#sync-badge').onclick = () => { if (store.syncState.error || $('#sync-badge').classList.contains('warn')) openSheet('settings'); };
+  $('#sync-badge').onclick = () => { if (tokenRefused()) askForToken(true); else if (store.syncState.error || $('#sync-badge').classList.contains('warn')) openSheet('settings'); };
+  $('#token-dialog').onclose = async () => {
+    if ($('#token-dialog').returnValue !== 'update') return;
+    await openSheet('settings', { fold: 'saving' });
+    $('#gh-token')?.focus(); $('#gh-token')?.select();
+  };
   setInterval(syncBadge, 30000);
   $('#top-place').onclick = () => openSheet('contents');
   $('#btn-night').onclick = () => act('bedtime');
@@ -871,7 +887,7 @@ function wire() {
   document.addEventListener('keydown', e => {
     if (e.target.matches('input, textarea, select') && !(e.key === 'Escape' && sheetOpen())) return;
     if (e.key === 'Escape') { if (!$('#more-tray').hidden) { $('#more-tray').hidden = true; $('#btn-more').setAttribute('aria-expanded', 'false'); } else if (!$('#lightbox').hidden) $('#lightbox').hidden = true; else if (sheetOpen()) closeSheet(); else if (!$('#texts').hidden) closeTexts(); return; }
-    if (sheetOpen() || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (sheetOpen() || $('#token-dialog').open || e.metaKey || e.ctrlKey || e.altKey) return;
     if (!S.awake) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); wake(); } return; }
     const k = e.key.toLowerCase();
     if (S.room === 'sounds' && (k === 't' || k === 'm')) return;
@@ -891,7 +907,7 @@ function wire() {
   practice.initPractice({ say, hush, toast, vocab: soundVocab });
 
   store.onChange(ev => {
-    if (ev.type === 'sync') { syncBadge(); if (ev.pulled) { if (!story.journey) boot(true); else refresh(); } }
+    if (ev.type === 'sync') { syncBadge(); askForToken(); if (ev.pulled) { if (!story.journey) boot(true); else refresh(); } }
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden) store.sync().catch(() => {}); });
   window.addEventListener('pagehide', () => { store.sync().catch(() => {}); });
