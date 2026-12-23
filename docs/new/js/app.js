@@ -135,6 +135,7 @@ async function say(text, lang, meta = {}) {
   markTexts(meta, lang);
   S.speaking = true; S.speakingText = M.forEye(text);
   body.classList.add('speaking'); body.classList.remove('listening');
+  playButton();
   alive.spoke(M.forEye(text), meta);
   // While she tells the story, the picture is the stage and she sits small beside it.
   // When she speaks to me directly, she comes forward again.
@@ -174,7 +175,7 @@ async function say(text, lang, meta = {}) {
     offset += voice.displayWords(part).length;
   }
   if (id === S.sayId) {
-    S.speaking = false; body.classList.remove('speaking'); shutMouth();
+    S.speaking = false; body.classList.remove('speaking'); shutMouth(); playButton();
     $('#cloud-text').querySelector('.now')?.classList.remove('now');
     if (r === 'end') [...$('#cloud-text').children].forEach(el => el.classList.add('on'));
   }
@@ -223,7 +224,7 @@ function hush() {
   neural.dropWaiting();
   for (const d of [...S.pauses]) d();
   endWait();
-  S.speaking = false; body.classList.remove('speaking');
+  S.speaking = false; body.classList.remove('speaking'); shutMouth(); playButton();
 }
 
 // ---------- the picture ----------
@@ -293,8 +294,7 @@ function clearAsk() { S.asked = null; setAnswers([]); body.classList.remove('lis
 async function greet() {
   const g = story.greeting();
   clearAsk();
-  const r = await say(g.text, 'en', {});
-  if (r === 'stopped') return;
+  say(g.text, 'en', {}); // not awaited: the answers below are offered while she is still speaking
   const begin = () => { clearAsk(); story.play(); };
   const later = () => { clearAsk(); say(pick(['All right, my dear. I am here when you are ready.', 'Hmm, no hurry. Just tell me when.']), 'en', {}); };
   const start = lang => async () => {
@@ -313,8 +313,9 @@ async function greet() {
 
 // The keepsake at the end of a chapter: a closing line and all its pictures together.
 async function chapterEnd(chapter, parts) {
-  const pics = [];
+  const pics = [], asked = S.sayId;
   for (const q of parts) { const url = await imageURL(await store.imagePath(story.journey.id, q.n)); if (url) pics.push({ url, q }); }
+  if (S.sayId !== asked) return true;
   const album = $('#album');
   if (pics.length) {
     $('#album-title').textContent = chapter?.title || 'This chapter';
@@ -425,6 +426,7 @@ function act(cmd) {
     case 'story': return enterStory();
     case 'toggle':
       if (S.room === 'tea') return enterStory();
+      if (S.speaking && !story.playing) return hush(); // the button shows pause: be quiet
       if (S.asked?.yes) return S.asked.yes();
       if (story.playing) return story.pause();
       clearAsk(); return story.play();
@@ -701,9 +703,17 @@ function updateTop() {
   $('#wake-alt').hidden = !!j; $('#wake-hint').hidden = !j;
   body.classList.toggle('nobook', !j);
 }
+// Pause whenever she is telling or talking, play when a tap would make her start.
+function playButton() {
+  const on = story.playing || (S.speaking && S.room === 'story'), b = $('#btn-play');
+  if (b.dataset.on === String(on)) return;
+  b.dataset.on = String(on);
+  b.querySelector('[data-icon]').innerHTML = icon(on ? 'pause' : 'play');
+  b.setAttribute('aria-label', on ? 'Pause' : 'Play'); b.title = on ? 'Pause (space)' : 'Tell (space)';
+}
 function updateControls() {
   cfg = store.settings();
-  $('#btn-play').querySelector('[data-icon]').innerHTML = icon(story.playing ? 'pause' : 'play');
+  playButton();
   $('#btn-slow').classList.toggle('on', cfg.slowDe);
   $('#btn-night').classList.toggle('on', S.lastOne);
   $('#btn-cloud').classList.toggle('on', cfg.cloud);
@@ -769,10 +779,12 @@ async function wake() {
   voice.unlock(); sounds.unlock(); neural.unlock(); warmVoices(); ambience();
   alive.stir(3600);
   body.classList.remove('asleep');
+  const before = S.sayId;
   await voice.whenVoicesReady();
   if (cfg.mic && !ears.on) ears.start(cfg.micLang);
   updateControls();
-  greet();
+  // While the voices were loading you may already have started something yourself.
+  if (S.sayId === before && !story.playing && S.room === 'story') greet();
 }
 
 // ---------- wiring ----------

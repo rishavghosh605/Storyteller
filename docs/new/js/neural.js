@@ -96,7 +96,11 @@ export function prepare(text, { engine, voice, rate = 1, first = false }) {
 }
 
 // Forget the lines that are still waiting to be made (she was paused, or jumped elsewhere).
-export function dropWaiting() { for (const engine of Object.keys(workers)) { whenReady[engine].length = 0; workers[engine].postMessage({ type: 'drop', keep: [] }); } }
+export function dropWaiting() {
+  for (const engine of Object.keys(workers)) { whenReady[engine].length = 0; workers[engine].postMessage({ type: 'drop', keep: [] }); }
+  // Forget them at once. Play pressed straight after pause must ask again, not wait for a line that was thrown away.
+  for (const [key, job] of clips) if (waiting.has(job.id) && !started.has(job.id)) clips.delete(key);
+}
 
 let actx = null, source = null, playId = 0, current = null, raf = 0;
 function audio() {
@@ -119,6 +123,7 @@ export function stop() {
 // onLevel(0..1) reports how loud she is right now, many times a second, for her mouth.
 // slow: play the clip itself a little slower as well (Slow German), so it is slower whatever the model does.
 export function speak(text, { engine, voice, rate = 1, slow = false, onWord, onStart, onLevel }) {
+  stop(); // only one voice at a time: the old one must not go on where nothing can reach it
   const my = ++playId;
   const shown = displayWords(text);
   return new Promise(resolve => {
