@@ -101,6 +101,9 @@ export function parseBatch(text) {
       seq.nouns = seq.nouns.map(x => ({ de: forEye(x.de), en: forEye(x.en) }));
       seq.words = Object.fromEntries(Object.entries(seq.words).map(([k, v]) => [forEye(k), forEye(v)]));
       seq.who = Object.fromEntries(Object.entries(seq.who).map(([k, v]) => [forEye(k), forEye(v)]));
+      const count = (l, re) => (l.match(re) || []).length;
+      const open = [...seq.de, ...seq.en].find(l => count(l, /\[\[/g) !== count(l, /\]\]/g));
+      if (open) res.warnings.push(`Sequence ${b.n}: a [[ ]] mark is not closed on its line ("${open.slice(0, 40)}"). Study view will show that addition.`);
       if (!seq.de.length) res.warnings.push(`Sequence ${b.n} has no German text.`);
       if (!seq.en.length) res.warnings.push(`Sequence ${b.n} has no English text.`);
       const bad = [...seq.de, ...seq.en].find(l => /tea\s?time|story\s?time/i.test(l));
@@ -115,6 +118,8 @@ export function parseBatch(text) {
   const dup = arr => arr.map(x => x.n).filter((n, i, a) => a.indexOf(n) !== i);
   for (const n of new Set(dup(res.sequences))) res.warnings.push(`Sequence ${n} appears twice. The last one is used.`);
   if (!res.sequences.length && !res.pictures.length) res.warnings.push('No sequences or pictures found. The file must contain lines like "=== SEQUENCE 4 ===".');
+  if (res.sequences.length && !res.sequences.some(q => [...q.de, ...q.en].some(l => l.includes('[['))))
+    res.warnings.push('These texts carry no [[ ]] marks, so Study view cannot hide Grandma\'s additions. Copy the Claude instruction again under Set once.');
   return res;
 }
 
@@ -140,6 +145,7 @@ export function textRequest(journey, ranges, firstN, opts = {}) {
     if (opts.includeText && r.text) { L.push('SOURCE TEXT:'); L.push(r.text); L.push(''); }
   });
   L.push('');
+  L.push('Reminder: put every addition of Grandma\'s own in [[ ]] in both tellings, and give the German its own feelings too.');
   L.push(`Give me one file named ${journey.id}-texts-${pad3(firstN)}-${pad3(lastN)}.md.`);
   return L.join('\n');
 }
@@ -166,7 +172,7 @@ export function pictureRequest(journey, seqs) {
 // ---------- standing instructions ----------
 // When each instruction text last changed. Change the date whenever the text changes
 // (a test fails if the text changes and the date does not).
-export const INSTRUCTIONS_UPDATED = { claude: '2026-11-14T14:50:00Z', chatgpt: '2026-11-14T14:50:00Z' };
+export const INSTRUCTIONS_UPDATED = { claude: '2026-12-22T23:45:00Z', chatgpt: '2026-11-14T14:50:00Z' };
 export const stamp = text => { let h = 5381; for (let i = 0; i < text.length; i++) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0; return h.toString(36); };
 export function ago(date, now = Date.now()) {
   const min = Math.max(0, Math.round((now - new Date(date).getTime()) / 60000));
@@ -199,17 +205,25 @@ Rules for both languages:
 - She never explains what a word means and never comments on grammar or on the language.
 - Never write the words "teatime" or "storytime" in any spelling or language. They are reserved.
 
+TWO KINDS OF EXTRA MARKS
+The app has a Study view that shows the German and the English as plain translations of each other. For that, everything that is Grandma's own colour and not the book's content must be marked, in both tellings.
+- Put every addition inside double square brackets, for example [[Hmm.]] or [[Oh, I like her already.]] or [[And do you know who lives there, my dear?]]. This covers small sounds, feelings, sensory touches, questions to the listener, and any sentence that does not retell the book. The brackets can sit inside a line, or wrap a whole line. Never nest them.
+- Everything outside [[ ]] is the book's own content. If someone deletes every [[ ]] part from both tellings, the German and the English must tell the same things in the same order, as translations of each other.
+- Both tellings must be alive with Grandma's feeling. Do not leave the German plain: it gets its own [[ ]] extras too (a feeling, a small sound, a gentle remark), about one for every four or five lines, just like the English.
+- Use no tags such as <laugh> or <sigh> anywhere. The voice does not act them.
+
 German telling (section DE):
 - Natural, correct, simple spoken German, as a German grandmother from Germany would tell it. Keep the important words of the book (its nouns, verbs and names), so the listener meets the book's own vocabulary.
 - Very short lines: at most about 8 words per line. Main clauses first. Split long sentences.
-- Small sounds are welcome, a few per sequence: "Hmm.", "Ach.", "Ach ja.", "Na ja.", "Tja.", "Oh.", "So so."
-- At most one small question to the listener per sequence, and only one that needs no real answer, such as "Und weißt du, was dann passiert?". Put [wait] at the end of that line.
+- Small sounds and feelings are required, a few per sequence: "Hmm.", "Ach.", "Ach ja.", "Na ja.", "Tja.", "Oh.", "So so." Always inside [[ ]], for example [[Ach ja.]]
+- At most one small question to the listener per sequence, and only one that needs no real answer, such as "[[Und weißt du, was dann passiert?]] [wait]". Wrap it in [[ ]] and put [wait] after it.
 - About as long as the source.
 
 English telling (section EN):
 - The same content in the same order as the German, so the listener can match them. This is a retelling of the same lines, not a word-for-word translation.
 - Short, soft sentences. At most about 12 words per line.
 - Here she is most herself. She adds little grandmother extras: small sounds ("Hmm.", "Ahh.", "Oh my.", "Now then.", "Well, well."), a tiny feeling about what happens ("Oh, I like her already."), a small sensory touch that is clearly hers. About one extra for every five or six lines. An extra never adds a story fact and never drifts away from the scene.
+- Every extra described here, and every question below, goes inside [[ ]] as explained under TWO KINDS OF EXTRA MARKS, for example "[[Ahh.]] The old theatre is round." or "[[And do you know who lives there, my dear?]] [wait]".
 - One or two small questions to the listener per sequence, the kind you answer with "hmm" or "and then?". For example "And do you know who lives there, my dear?". Put [wait] at the end of such a line. Never quiz the listener.
 
 HELPERS FOR EVERY SEQUENCE
@@ -231,9 +245,9 @@ pages: <first page>-<last page>
 title_de: <short German title>
 title_en: <short English title>
 --- DE ---
-<German telling, one breath per line>
+<German telling, one breath per line, additions in [[ ]]>
 --- EN ---
-<English telling, one breath per line>
+<English telling, one breath per line, additions in [[ ]]>
 --- NOUNS ---
 der Mond = the moon
 --- WORDS ---

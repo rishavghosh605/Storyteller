@@ -134,19 +134,17 @@ export class StoryRoom {
     this.playing = true;
     const live = () => my === this.runId;
     const st = this.stage;
-    // Paused in a short gap: the remark that was coming next is not said.
-    const say = (...a) => (live() ? st.say(...a) : Promise.resolve('stopped'));
     try {
       while (live()) {
         const seq = this.current;
-        if (!seq) { await say(pick(GLUE.noMore), 'en', { glue: true, toYou: true }); st.outOfPages?.(); break; }
+        if (!seq) { await st.say(pick(GLUE.noMore), 'en', { glue: true, toYou: true }); st.outOfPages?.(); break; }
         const order = this.order(seq);
         st.onPlace?.();
         if (!this.p.part && !this.p.line && this.shownPicture !== seq.n) {
           this.shownPicture = seq.n;
           const has = await st.showPicture(seq, true);
           if (!live()) return;
-          if (has && st.glue()) { if (await say(this.glue(seq).picture, 'en', { glue: true }) === 'stopped') return; }
+          if (has && st.glue()) { if (await st.say(this.glue(seq).picture, 'en', { glue: true }) === 'stopped') return; }
           if (has) await st.pause(2200);
           if (!live()) return;
         } else st.showPicture(seq, false);
@@ -155,7 +153,7 @@ export class StoryRoom {
           const lang = order[part];
           if (part === 1 && !this.p.line && st.glue()) {
             await st.pause(500);
-            if (await say(this.glue(seq).second, 'en', { glue: true }) === 'stopped') return;
+            if (await st.say(this.glue(seq).second, 'en', { glue: true }) === 'stopped') return;
             await st.pause(400);
           }
           const lines = seq[lang];
@@ -165,7 +163,7 @@ export class StoryRoom {
             this.p = { seq: seq.n, part, line: i }; this.lastLine = { ...this.p }; this.save();
             // All the coming lines of this part, in both languages, are being prepared in the background.
             if (this.aheadFrom !== `${seq.n}|${part}`) { this.aheadFrom = `${seq.n}|${part}`; st.prepareAhead?.(this.ahead(seq, part, i)); }
-            const r = await say(line, lang, { seq, part, line: i });
+            const r = await st.say(line, lang, { seq, part, line: i });
             if (r === 'stopped' || !live()) return;
             if (/\[wait\]/i.test(line)) await st.listenWait(6500);
             else await st.pause(lang === 'de' ? 520 : 300);
@@ -182,11 +180,11 @@ export class StoryRoom {
         if (st.lastOne?.()) {
           // Bedtime: she finishes the part, says good night and dozes off. No question.
           await st.pause(700);
-          await say(pick(GLUE.night), 'en', { glue: true, toYou: true });
+          await st.say(pick(GLUE.night), 'en', { glue: true, toYou: true });
           if (live()) { this.playing = false; st.sleep?.(); }
           return;
         }
-        if (!next) { await st.pause(600); await say(pick(GLUE.noMore), 'en', { glue: true, toYou: true }); st.outOfPages?.(); break; }
+        if (!next) { await st.pause(600); await st.say(pick(GLUE.noMore), 'en', { glue: true, toYou: true }); st.outOfPages?.(); break; }
         await st.pause(500);
         // A chapter is finished: she closes it with a few words and shows its pictures together.
         if (this.chapterOf(seq) !== this.chapterOf(next) && this.journey.chapters?.length) {
@@ -194,7 +192,7 @@ export class StoryRoom {
           if (!live()) return;
           if (asked) continue;
         }
-        if (await say(this.glue(seq).goOn, 'en', { glue: true, toYou: true }) === 'stopped') return;
+        if (await st.say(this.glue(seq).goOn, 'en', { glue: true, toYou: true }) === 'stopped') return;
         await st.listenWait(st.waitForMe() ? 0 : 4000); // 0 = until I answer
       }
     } finally {

@@ -7,7 +7,7 @@ pages: 6-7
 title_de: Die alten Städte
 title_en: The old cities
 --- DE ---
-[[Ach ja.]] Wir gehen weit zurück.
+Ach ja. Wir gehen weit zurück.
 In eine alte, alte Zeit.
 Die Menschen sprechen noch ganz andere Sprachen.
 
@@ -20,7 +20,7 @@ Und bunte Märkte, mit Waren aus aller Welt.
 Auf den Plätzen treffen sich die Leute.
 Sie reden und hören zu.
 
-[[Aber das Schönste, weißt du, was das ist?]] [wait]
+Aber das Schönste, weißt du, was das ist? [wait]
 Die großen Theater.
 Sie sind ganz aus Stein gebaut.
 Die Sitzreihen liegen wie Stufen übereinander.
@@ -33,7 +33,7 @@ Andere sind klein und schlicht.
 Ein Dach haben sie nicht.
 Alles passiert unter freiem Himmel.
 --- EN ---
-[[Ahh, yes.]] We go far, far back[[, my dear]].
+Ahh, yes. We go far, far back, my dear.
 To a very old time.
 People still speak quite different languages then.
 
@@ -43,11 +43,11 @@ Kings and emperors live in them.
 There are wide streets and narrow little lanes.
 There are temples with golden statues.
 And bright markets, with goods from all over the world.
-[[Oh, I can almost smell the spices.]]
+Oh, I can almost smell the spices.
 On the squares the people gather.
 They talk, and they listen.
 
-[[But the loveliest thing, do you know what that is?]] [wait]
+But the loveliest thing, do you know what that is? [wait]
 The great theatres.
 They are built all of stone.
 The rows of seats rise like steps, one above the other.
@@ -58,7 +58,7 @@ They are called amphitheatres.
 A few are as big as a stadium.
 Others are small and plain.
 And not one of them has a roof.
-Everything happens under the open sky. [[Hmm. Imagine that.]]
+Everything happens under the open sky. Hmm. Imagine that.
 --- NOUNS ---
 die Stadt = the city
 der Palast = the palace

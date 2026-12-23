@@ -2,7 +2,7 @@
 
 A warm grandmother tells you any book, bit by bit, like a bedtime story. You hear a piece in German and the same piece retold in English, with a pencil sketch for every part. No AI runs inside the app and no API key is needed: you prepare the texts and picture prompts in your normal Claude and ChatGPT chats, and the app makes each step short.
 
-The app is a plain static website in `docs/`. There is nothing to build.
+The app is a plain static website in `docs/`. There is nothing to build. The first version is kept in `docs/archive/` (`/archive/` on the site).
 
 ## Put it online (GitHub Pages)
 
@@ -15,7 +15,7 @@ To try it on your computer first: `python3 -m http.server 8000 --directory docs`
 ## First evening
 
 1. Open the app. Grandma is dozing. Tap, press space, or (once the microphone is allowed) say hello.
-2. **Books, Load the Momo sample** gives you three short parts to try at once.
+2. **Try it with Momo** gives you three short parts to try at once.
 3. She greets you, says where you are, and asks which language begins. Answer by voice or with the buttons.
 
 ## Every week (the batch workflow)
@@ -30,11 +30,11 @@ Texts:
 
 Pictures:
 
-1. **Make pictures**: copy the request for the next prompts, paste it into Claude, give the answer file to the app.
+1. **Pictures**: copy the request for the next prompts, paste it into Claude, give the answer file to the app.
 2. The app shows one prompt at a time, with arrows and a copy button.
 3. Paste the prompt into ChatGPT. One prompt, one picture.
 4. Copy the picture in ChatGPT, press Ctrl+V in the app, press **Save**.
-5. **Saved pictures** shows the saved pictures. Each can be replaced or deleted.
+5. **Gallery** shows the saved pictures. Each can be replaced or deleted.
 
 ## Using it
 

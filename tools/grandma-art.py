@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""(The /new route.) Cuts Grandma's layers for docs/new/art/ from 1024x1536 transparent PNGs.
+"""Cuts Grandma's layers for docs/art/ from 1024x1536 transparent PNGs.
 
   python3 tools/grandma-art.py base.png                              # only the base: blink and mouths are painted
   python3 tools/grandma-art.py base.png --blink closed.png --talk open.png [--wide w.png] [--o o.png] [--tea tea.png] [--cat cat.png]
@@ -11,7 +11,7 @@ import argparse, pathlib
 import cv2, numpy as np
 from PIL import Image
 
-OUT = pathlib.Path(__file__).resolve().parent.parent / 'docs/new/art'
+OUT = pathlib.Path(__file__).resolve().parent.parent / 'docs/art'
 # Boxes in base-image pixels (x, y, w, h). index.html places the patches at the same numbers.
 EYES, MOUTH = (424, 236, 176, 74), (448, 328, 100, 68)
 TEA = (230, 500, 570, 440)

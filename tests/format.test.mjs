@@ -7,6 +7,7 @@ import { cut, cursorAfter, textToBook, linesToParas, parasToSents, findChapters 
 import { understand } from '../docs/js/ears.js';
 import { reply } from '../docs/js/tea.js';
 import { matchingLine, lookup } from '../docs/js/words.js';
+import { forStudy } from '../docs/js/markup.js';
 
 const sample = readFileSync(new URL('../docs/samples/momo-texts-001-003.md', import.meta.url), 'utf8');
 const pics = readFileSync(new URL('../docs/samples/momo-pictures-001-003.md', import.meta.url), 'utf8');
@@ -144,7 +145,7 @@ test('the tea room answers from what was told, and never looks ahead', () => {
 
 test('instruction dates are kept up to date', () => {
   // If this fails, an instruction text changed: set its new date in INSTRUCTIONS_UPDATED, then update the stamp here.
-  const pinned = { claude: ['wzfew4', '2026-11-14T14:50:00Z'], chatgpt: ['b0fz10', '2026-11-14T14:50:00Z'] };
+  const pinned = { claude: ['iu9b6h', '2026-12-22T23:45:00Z'], chatgpt: ['b0fz10', '2026-11-14T14:50:00Z'] };
   assert.deepEqual([stamp(claudeInstruction()), INSTRUCTIONS_UPDATED.claude], pinned.claude);
   assert.deepEqual([stamp(chatgptInstruction()), INSTRUCTIONS_UPDATED.chatgpt], pinned.chatgpt);
   const now = Date.parse('2026-11-14T16:50:00Z');
@@ -171,9 +172,10 @@ test('chapters are found in the book itself', () => {
 test('a word that is not in the list gets the matching English line', async () => {
   const seq = parseBatch(sample).sequences[0];
   // first and last lines of a block match, whatever extras the English telling has
-  assert.equal(matchingLine(seq, 'de', 0), seq.en[0]);
+  // Grandma's own additions are left out of the matching line
+  assert.equal(matchingLine(seq, 'de', 0), forStudy(seq.en[0]));
   const lastDe = seq.de.length - 1, lastEn = seq.en.length - 1;
-  assert.equal(matchingLine(seq, 'de', lastDe), seq.en[lastEn].replace(/\s*\[wait\]/, ''));
+  assert.equal(matchingLine(seq, 'de', lastDe), forStudy(seq.en[lastEn]));
   const i = seq.de.indexOf('Dort wohnen Könige und Kaiser.');
   assert.equal(matchingLine(seq, 'de', i), 'Kings and emperors live in them.');
   assert.equal(matchingLine(seq, 'en', seq.en.indexOf('Kings and emperors live in them.')), 'Dort wohnen Könige und Kaiser.');

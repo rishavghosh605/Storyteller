@@ -2,6 +2,7 @@
 // Kokoro speaks English, Supertonic 3 speaks German. The work happens in a background
 // worker (neural-worker.js). Lines are made ahead of time, so she does not hesitate, and
 // her mouth follows the real sound.
+import { envelope } from './mouth.js';
 import { sayable, displayWords } from './voice.js';
 
 export const ENGINES = {
@@ -95,7 +96,11 @@ export function prepare(text, { engine, voice, rate = 1, first = false }) {
 }
 
 // Forget the lines that are still waiting to be made (she was paused, or jumped elsewhere).
-export function dropWaiting() { for (const engine of Object.keys(workers)) { whenReady[engine].length = 0; workers[engine].postMessage({ type: 'drop', keep: [] }); } }
+export function dropWaiting() {
+  for (const engine of Object.keys(workers)) { whenReady[engine].length = 0; workers[engine].postMessage({ type: 'drop', keep: [] }); }
+  // Forget them at once. Play pressed straight after pause must ask again, not wait for a line that was thrown away.
+  for (const [key, job] of clips) if (waiting.has(job.id) && !started.has(job.id)) clips.delete(key);
+}
 
 let actx = null, source = null, playId = 0, current = null, raf = 0;
 function audio() {
@@ -118,6 +123,7 @@ export function stop() {
 // onLevel(0..1) reports how loud she is right now, many times a second, for her mouth.
 // slow: play the clip itself a little slower as well (Slow German), so it is slower whatever the model does.
 export function speak(text, { engine, voice, rate = 1, slow = false, onWord, onStart, onLevel }) {
+  stop(); // only one voice at a time: the old one must not go on where nothing can reach it
   const my = ++playId;
   const shown = displayWords(text);
   return new Promise(resolve => {
@@ -145,8 +151,7 @@ export function speak(text, { engine, voice, rate = 1, slow = false, onWord, onS
       buf.getChannelData(0).set(clip.audio);
       const src = ctx.createBufferSource(); src.buffer = buf;
       const play = slow ? 0.86 : 1; src.playbackRate.value = play;
-      const meter = ctx.createAnalyser(); meter.fftSize = 512;
-      src.connect(meter); meter.connect(ctx.destination);
+      src.connect(ctx.destination);
       source = src;
       src.onended = () => { if (source === src) source = null; finish('end'); };
       onStart && onStart({ silent: false, neural: true, voice: `${engine}:${voice}` });
@@ -159,18 +164,19 @@ export function speak(text, { engine, voice, rate = 1, slow = false, onWord, onS
       let pos = 0, last = -1;
       shown.forEach((w, i) => { const at = lead + (pos / total) * span; pos += w.length + 1; timers.push(setTimeout(() => { if (my === playId && i > last) { last = i; onWord && onWord(i); } }, at)); });
       timers.push(setTimeout(() => finish('end'), buf.duration * 1000 / play + 1500));
+      src.start();
       if (onLevel) {
-        const frame = new Float32Array(meter.fftSize);
+        // Read the clip at the point that is being heard now: headphones and speakers lag behind the clock.
+        const env = envelope(clip.audio, clip.rate), began = ctx.currentTime;
+        const lag = ctx.outputLatency || ctx.baseLatency || 0;
         const watch = () => {
           if (done || my !== playId) return;
-          meter.getFloatTimeDomainData(frame);
-          let sum = 0; for (let i = 0; i < frame.length; i++) sum += frame[i] * frame[i];
-          onLevel(Math.min(1, Math.sqrt(sum / frame.length) * 6));
+          const at = (ctx.currentTime - began - lag) * play;
+          onLevel(at < 0 ? 0 : env[Math.floor(at / 0.02)] || 0);
           raf = requestAnimationFrame(watch);
         };
         raf = requestAnimationFrame(watch);
       }
-      src.start();
     }).catch(() => finish('fallback'));
   });
 }

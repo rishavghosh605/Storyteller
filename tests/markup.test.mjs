@@ -2,10 +2,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import * as M from '../docs/new/js/markup.js';
-import { parseBatch, claudeInstruction } from '../docs/new/js/format.js';
-import { displayWords } from '../docs/new/js/voice.js';
-import { matchingLine } from '../docs/new/js/words.js';
+import * as M from '../docs/js/markup.js';
+import { parseBatch, claudeInstruction } from '../docs/js/format.js';
+import { displayWords } from '../docs/js/voice.js';
+import { matchingLine } from '../docs/js/words.js';
 
 test('spoken text keeps the words of additions and only drops the marks', () => {
   assert.equal(M.forVoice('[[Ach ja.]] Da steht sie.', false), 'Ach ja. Da steht sie.');
@@ -32,7 +32,7 @@ test('a line with an unclosed mark does not break', () => {
   assert.equal(M.forEye('Das ist [[ein Test.'), 'Das ist ein Test.');
 });
 test('the marked sample parses and the study view matches line for line in size', () => {
-  const r = parseBatch(readFileSync(new URL('../docs/new/samples/momo-texts-001-003.md', import.meta.url), 'utf8'));
+  const r = parseBatch(readFileSync(new URL('../docs/samples/momo-texts-001-003.md', import.meta.url), 'utf8'));
   assert.deepEqual(r.warnings, []);
   const s = r.sequences[0];
   assert.ok(s.de.some(l => /\[\[/.test(l)) && s.en.some(l => /\[\[/.test(l)));
@@ -62,10 +62,10 @@ test('a batch is checked for broken or missing marks, and lists are cleaned', ()
   const plain = parseBatch(head + '--- DE ---\nAch.\n--- EN ---\nAh.\n');
   assert.ok(plain.warnings.some(w => w.includes('no [[ ]] marks')));
 });
-test('the current app at / also reads the marks cleanly', async () => {
-  const v = await import('../docs/js/voice.js'), f = await import('../docs/js/format.js');
+test('the archived first version also reads the marks cleanly', async () => {
+  const v = await import('../docs/archive/js/voice.js'), f = await import('../docs/archive/js/format.js');
   assert.deepEqual(v.displayWords('[[Ach ja.]] <sigh> Wir.'), ['Ach', 'ja.', 'Wir.']);
   assert.equal(v.sayable('[[Ach ja.]] Wir.', 'de'), v.sayable('Ach ja. Wir.', 'de'));
-  const r = f.parseBatch(readFileSync(new URL('../docs/new/samples/momo-texts-001-003.md', import.meta.url), 'utf8'));
+  const r = f.parseBatch(readFileSync(new URL('../docs/samples/momo-texts-001-003.md', import.meta.url), 'utf8'));
   assert.deepEqual(r.warnings, []);
 });

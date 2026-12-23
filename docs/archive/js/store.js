@@ -37,7 +37,6 @@ export const DEFAULTS = {
   backend: 'browser',          // 'browser' | 'github' | 'folder'
   ghOwner: '', ghRepo: '', ghBranch: 'library', ghToken: '',
   ghTokenExpires: '',          // ISO date, read from GitHub when possible or typed in Settings
-  textSize: 'm',                      // words on screen: s, m or l
   voiceEn: '', voiceDe: '',
   rateEn: 0.9, rateDe: 0.8, pitchEn: 0.9, pitchDe: 1.0,
   slowDe: false,

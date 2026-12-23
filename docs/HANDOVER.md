@@ -1,5 +1,7 @@
 # Handover: the /new redesign of Grandma Storyteller
 
+**Layout now:** this app is the site root (`docs/`). The first version is kept in `docs/archive/`; `docs/new/` only forwards old links. Stamp with `node tools/stamp.mjs`. Older notes below that say `docs/new/` mean `docs/`.
+
 Paste the "Start message" at the bottom into a fresh session. Everything else is context.
 
 ## What exists

@@ -2,7 +2,6 @@
 import * as store from './store.js';
 import * as voice from './voice.js';
 import * as M from './markup.js';
-import { mouthShape, isRound, syllables } from './mouth.js';
 import { Ears, understand, earsSupported } from './ears.js';
 import { StoryRoom, GLUE } from './story.js';
 import * as tea from './tea.js';
@@ -12,7 +11,7 @@ import * as sounds from './sounds.js';
 import * as neural from './neural.js';
 import * as alive from './alive.js';
 import * as practice from './practice.js';
-import { initPanels, openSheet, closeSheet, sheetOpen, loadSample } from './panels.js';
+import { initPanels, openSheet, closeSheet, sheetOpen } from './panels.js';
 
 const $ = s => document.querySelector(s);
 const body = document.body;
@@ -39,7 +38,6 @@ const ICONS = {
   swap: '<path d="M4 8h14l-3-3M20 16H6l3 3"/>', send: '<path d="M4 12l16-8-6 16-3-6z"/>',
   more: '<circle cx="6" cy="12" r="1.600" fill="currentColor"/><circle cx="12" cy="12" r="1.600" fill="currentColor"/><circle cx="18" cy="12" r="1.600" fill="currentColor"/>',
   sound: '<path d="M4 9v6h4l5 4V5L8 9H4zM16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/>',
-  lamp: '<path d="M8 4h8l3 8H5zM12 12v7M8 20h8"/>',
   moon: '<path d="M20 14.500A8 8 0 1 1 9.500 4a6.500 6.500 0 0 0 10.500 10.500z"/>',
   pencil: '<path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/>',
 };
@@ -91,29 +89,20 @@ function renderCloud(words, lang, meta) {
   $('#cloud-text').innerHTML = words.map((w, i) => `<span class="w${tags && onPicture(w, meta.seq) ? ' tag' : ''}" data-i="${i}" data-lang="${lang}">${esc(w)} </span>`).join('');
   S.cloudMeta = { lang, seq: meta.seq || null };
 }
-// With a neural voice her mouth follows the loudness of the sound. Browser voices give no sound to
-// measure, so there she opens once for each syllable of the word being said.
-let mouthByLevel = false, mouthTimers = [], mouthRound = false, mouthSince = 0;
-function setMouth(want) {
-  const m = $('#mouth');
-  if (m.className.baseVal !== want) { m.className.baseVal = want; mouthSince = performance.now(); }
-}
-function shutMouth() { mouthTimers.forEach(clearTimeout); mouthTimers = []; setMouth(''); }
+let mouthTimer = null;
+// With a neural voice her mouth follows the real loudness of the sound, many times a second.
+let mouthByLevel = false;
 function mouthLevel(v) {
-  if (!v) return setMouth('');
-  const m = $('#mouth'), want = mouthShape(v, m.className.baseVal, mouthRound);
-  // Each shape stays long enough to be seen; shutting is never held back for long.
-  if (performance.now() - mouthSince > (want ? 70 : 45)) setMouth(want);
+  const m = $('#mouth');
+  const want = v < 0.05 ? '' : v < 0.22 ? 'open1' : v < 0.5 ? 'o' : 'open2';
+  if (m.className.baseVal !== want) m.className.baseVal = want;
 }
 function flap(word) {
-  mouthRound = isRound(word);
   if (mouthByLevel) return;
-  shutMouth();
-  const beat = 190 / Math.max(0.6, cfg.rateDe || 1);
-  for (let k = 0; k < syllables(word); k++) {
-    mouthTimers.push(setTimeout(() => setMouth(mouthRound && !k ? 'o' : k % 2 ? 'open1' : 'open2'), k * beat));
-    mouthTimers.push(setTimeout(() => setMouth(''), k * beat + beat * 0.65));
-  }
+  const m = $('#mouth');
+  m.className.baseVal = /[ouöüOUÖÜ]/.test(word || '') && Math.random() < .5 ? 'o' : (Math.random() < .5 ? 'open1' : 'open2');
+  clearTimeout(mouthTimer);
+  mouthTimer = setTimeout(() => { m.className.baseVal = ''; }, 130);
 }
 function revealWord(i) {
   const el = $('#cloud-text').children[i];
@@ -135,7 +124,6 @@ async function say(text, lang, meta = {}) {
   markTexts(meta, lang);
   S.speaking = true; S.speakingText = M.forEye(text);
   body.classList.add('speaking'); body.classList.remove('listening');
-  playButton();
   alive.spoke(M.forEye(text), meta);
   // While she tells the story, the picture is the stage and she sits small beside it.
   // When she speaks to me directly, she comes forward again.
@@ -175,7 +163,7 @@ async function say(text, lang, meta = {}) {
     offset += voice.displayWords(part).length;
   }
   if (id === S.sayId) {
-    S.speaking = false; body.classList.remove('speaking'); shutMouth(); playButton();
+    S.speaking = false; body.classList.remove('speaking');
     $('#cloud-text').querySelector('.now')?.classList.remove('now');
     if (r === 'end') [...$('#cloud-text').children].forEach(el => el.classList.add('on'));
   }
@@ -224,7 +212,7 @@ function hush() {
   neural.dropWaiting();
   for (const d of [...S.pauses]) d();
   endWait();
-  S.speaking = false; body.classList.remove('speaking'); shutMouth(); playButton();
+  S.speaking = false; body.classList.remove('speaking');
 }
 
 // ---------- the picture ----------
@@ -294,7 +282,8 @@ function clearAsk() { S.asked = null; setAnswers([]); body.classList.remove('lis
 async function greet() {
   const g = story.greeting();
   clearAsk();
-  say(g.text, 'en', {}); // not awaited: the answers below are offered while she is still speaking
+  const r = await say(g.text, 'en', {});
+  if (r === 'stopped') return;
   const begin = () => { clearAsk(); story.play(); };
   const later = () => { clearAsk(); say(pick(['All right, my dear. I am here when you are ready.', 'Hmm, no hurry. Just tell me when.']), 'en', {}); };
   const start = lang => async () => {
@@ -313,9 +302,8 @@ async function greet() {
 
 // The keepsake at the end of a chapter: a closing line and all its pictures together.
 async function chapterEnd(chapter, parts) {
-  const pics = [], asked = S.sayId;
+  const pics = [];
   for (const q of parts) { const url = await imageURL(await store.imagePath(story.journey.id, q.n)); if (url) pics.push({ url, q }); }
-  if (S.sayId !== asked) return true;
   const album = $('#album');
   if (pics.length) {
     $('#album-title').textContent = chapter?.title || 'This chapter';
@@ -368,7 +356,7 @@ function setRoom(room) {
   body.classList.toggle('room-story', room === 'story');
   body.classList.toggle('room-sounds', room === 'sounds');
   $('#room-label').textContent = room === 'story' ? SWITCH.tea : SWITCH.story;
-  $('#btn-room').querySelector('[data-icon]').innerHTML = icon(room === 'story' ? 'tea' : 'lamp');
+  $('#btn-room').querySelector('[data-icon]').innerHTML = icon(room === 'story' ? 'tea' : 'book');
   ambience();
   $('#btn-room').title = room === 'story' ? `Put the book down and chat (say "${SWITCH.tea}")` : `Back to the story (say "${SWITCH.story}")`;
   // The microphone belongs to the sound corner while it is open (it records you there).
@@ -426,7 +414,6 @@ function act(cmd) {
     case 'story': return enterStory();
     case 'toggle':
       if (S.room === 'tea') return enterStory();
-      if (S.speaking && !story.playing) return hush(); // the button shows pause: be quiet
       if (S.asked?.yes) return S.asked.yes();
       if (story.playing) return story.pause();
       clearAsk(); return story.play();
@@ -518,12 +505,7 @@ function openTexts() {
 }
 function closeTexts() { $('#texts').hidden = true; updateControls(); }
 function wordsHTML(line, lang) {
-  return M.pieces(line, cfg.study).map(p => `<span class="w" data-lang="${lang}">${esc(p.w)}</span>`).join(' ');
-}
-function syncStudy() {
-  const on = !!cfg.study, b = $('#tx-study');
-  if (b) { b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); }
-  $('#tx-note').hidden = !on; $('#texts').classList.toggle('study', on);
+  return voice.displayWords(line).map(w => `<span class="w" data-lang="${lang}">${esc(w)}</span>`).join(' ');
 }
 function renderTexts() {
   if ($('#texts').hidden) return;
@@ -542,26 +524,15 @@ function renderTexts() {
   $('#tx-name').textContent = [seq.title?.de, seq.title?.en].filter(Boolean).join(' · ');
   const first = story.order(seq)[0];
   const sides = cfg.swapSides ? ['en', 'de'] : ['de', 'en'];
-  const head = lang => `<h3>${lang === 'de' ? 'Deutsch' : 'English'}<em>${first === lang ? 'told first' : 'told second'}</em></h3>`;
-  const line = (lang, k) => `<p data-i="${k}">${wordsHTML(seq[lang][k], lang)}</p>`;
-  if (cfg.study) {
-    // Studying: each German line sits next to its English one.
-    const [a, b] = sides;
-    const cell = (lang, k) => `<div class="tx-cell${lang === a ? ' left' : ''}" data-lang="${lang}">${k === null ? '' : line(lang, k)}</div>`;
-    bodyEl.innerHTML = sides.map(lang => `<div class="tx-head">${head(lang)}</div>`).join('') +
-      M.pairRows(seq[a], seq[b]).map(([i, k]) => (i === null && k === null) ? '<div class="tx-pause"></div>' : cell(a, i) + cell(b, k)).join('');
-  } else {
-    bodyEl.innerHTML = sides.map(lang => `<div class="tx-col" data-lang="${lang}">${head(lang)}${
-      seq[lang].map((l, k) => l ? line(lang, k) : '<p class="gap"></p>').join('')}</div>`).join('');
-  }
-  syncStudy();
+  bodyEl.innerHTML = sides.map(lang => `<div class="tx-col" data-lang="${lang}"><h3>${lang === 'de' ? 'Deutsch' : 'English'}<em>${first === lang ? 'told first' : 'told second'}</em></h3>${
+    seq[lang].map((l, k) => l ? `<p data-i="${k}">${wordsHTML(l, lang)}</p>` : '<p class="gap"></p>').join('')}</div>`).join('');
   bodyEl.dataset.n = seq.n;
   if (S.nowLine && S.nowLine.n === seq.n) markNow(S.nowLine.lang, S.nowLine.i);
 }
 function markNow(lang, i) {
   const bodyEl = $('#tx-body');
   bodyEl.querySelector('p.now')?.classList.remove('now');
-  const p = bodyEl.querySelector(`[data-lang="${lang}"] p[data-i="${i}"]`);
+  const p = bodyEl.querySelector(`.tx-col[data-lang="${lang}"] p[data-i="${i}"]`);
   if (p) { p.classList.add('now'); p.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
 }
 function markTexts(meta, lang) {
@@ -684,47 +655,20 @@ function updateTop() {
   if (S.room === 'tea') place = 'Tea room · ' + (place || 'free chat');
   if (S.room === 'sounds') place = 'Sounds';
   $('#top-place').textContent = place; $('#top-place').hidden = !place;
-  // How far through the book prepared so far: a thin line under the header, and the welcome card.
-  const idx = story.index(story.p.seq);
-  const read = total ? Math.max(0, Math.min(1, (idx < 0 ? total : idx + (story.p.part || story.p.line ? 0.5 : 0)) / total)) : 0;
-  document.documentElement.style.setProperty('--read', read.toFixed(3));
-  const set = (id, t) => { const el = $(id); if (el && el.textContent !== t) el.textContent = t; };
-  if (j && total) {
-    set('#wake-kicker', 'Welcome back');
-    set('#wake-title', j.title);
-    set('#wake-sub', cur ? `Part ${cur.n} of ${story.seqs[total - 1].n}${cur.title?.en ? ' · ' + cur.title.en : ''}` : `All ${total} parts are told`);
-    set('#wake-cta', idx > 0 || story.p.part || story.p.line ? 'Continue' : 'Begin the story');
-  } else if (j) {
-    set('#wake-kicker', 'Welcome back'); set('#wake-title', j.title); set('#wake-sub', 'No pages are ready yet. Bring some in the Workshop.'); set('#wake-cta', 'Wake Grandma');
-  } else {
-    set('#wake-kicker', 'Welcome'); set('#wake-title', 'Grandma Storyteller'); set('#wake-sub', 'A warm voice tells you any book, in German and in English.'); set('#wake-cta', 'Try it with Momo');
-  }
-  // With no book yet, the two ways to begin are right there.
-  $('#wake-alt').hidden = !!j; $('#wake-hint').hidden = !j;
-  body.classList.toggle('nobook', !j);
-}
-// Pause whenever she is telling or talking, play when a tap would make her start.
-function playButton() {
-  const on = story.playing || (S.speaking && S.room === 'story'), b = $('#btn-play');
-  if (b.dataset.on === String(on)) return;
-  b.dataset.on = String(on);
-  b.querySelector('[data-icon]').innerHTML = icon(on ? 'pause' : 'play');
-  b.setAttribute('aria-label', on ? 'Pause' : 'Play'); b.title = on ? 'Pause (space)' : 'Tell (space)';
 }
 function updateControls() {
   cfg = store.settings();
-  playButton();
+  $('#btn-play').querySelector('[data-icon]').innerHTML = icon(story.playing ? 'pause' : 'play');
   $('#btn-slow').classList.toggle('on', cfg.slowDe);
   $('#btn-night').classList.toggle('on', S.lastOne);
   $('#btn-cloud').classList.toggle('on', cfg.cloud);
   $('#btn-meanings').classList.toggle('on', cfg.meanings);
   $('#btn-mic').classList.toggle('on', cfg.mic && ears.on);
   $('#btn-mic').classList.toggle('live', !!ears.live);
-  $('#btn-texts').classList.toggle('on', !$('#texts').hidden); body.classList.toggle('texts-open', !$('#texts').hidden);
+  $('#btn-texts').classList.toggle('on', !$('#texts').hidden);
   // A dot on "More" when something inside it is switched away from its usual state.
   $('#more-dot').hidden = !((cfg.mic && ears.on) || cfg.meanings || cfg.slowDe || S.lastOne || !cfg.cloud);
   body.classList.toggle('no-cloud', !cfg.cloud);
-  body.dataset.text = cfg.textSize || 'm';
   body.classList.toggle('drift', !!cfg.drift);
   body.classList.toggle('meanings', cfg.meanings);
   if (ears.error) { toast(ears.error, 6000); ears.error = ''; }
@@ -779,30 +723,16 @@ async function wake() {
   voice.unlock(); sounds.unlock(); neural.unlock(); warmVoices(); ambience();
   alive.stir(3600);
   body.classList.remove('asleep');
-  const before = S.sayId;
   await voice.whenVoicesReady();
   if (cfg.mic && !ears.on) ears.start(cfg.micLang);
   updateControls();
-  // While the voices were loading you may already have started something yourself.
-  if (S.sayId === before && !story.playing && S.room === 'story') greet();
+  greet();
 }
 
 // ---------- wiring ----------
 function wire() {
   paintIcons();
-  $('#wake').onclick = async () => {
-    if (story.journey) return wake();
-    if (!(await loadSample())) return;
-    wake();
-  };
-  const ownBook = async e => { e.stopPropagation(); e.preventDefault(); await wake(); openSheet('books'); };
-  $('#wake-alt').onclick = ownBook;
-  $('#wake-alt').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.stopPropagation(); ownBook(e); } };
-  // Ask the browser not to throw the library away when space runs low.
-  $('#wake').addEventListener('click', () => navigator.storage?.persist?.().catch(() => {}), { once: true });
-  setInterval(keepAwake, 1500);
-  document.addEventListener('visibilitychange', keepAwake);
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+  $('#wake').onclick = wake;
   $('#btn-play').onclick = () => act('toggle');
   $('#btn-next').onclick = () => act('next');
   $('#btn-repeat').onclick = () => act('repeat');
@@ -813,7 +743,6 @@ function wire() {
   $('#btn-mic').onclick = () => setMic(!(cfg.mic && ears.on));
   $('#btn-cloud').onclick = () => { cfg = store.saveSettings({ cloud: !cfg.cloud }); updateControls(); };
   $('#btn-meanings').onclick = () => { cfg = store.saveSettings({ meanings: !cfg.meanings }); updateControls(); toast(cfg.meanings ? 'Tap any word to see what it means.' : 'Word meanings are off.'); };
-  $('#tx-study').onclick = () => { cfg = store.saveSettings({ study: !cfg.study }); renderTexts(); };
   $('#btn-texts').onclick = () => ($('#texts').hidden ? openTexts() : closeTexts());
   $('#btn-books').onclick = () => openSheet('books');
   $('#btn-workshop').onclick = () => openSheet('texts');
@@ -854,22 +783,13 @@ function wire() {
   document.addEventListener('click', () => { $('#pop').hidden = true; });
   document.addEventListener('pointerdown', () => { voice.unlock(); neural.unlock(); }, { once: true });
   voice.onStop(neural.stop);
-  // Swipe the picture: to the left for "and then?", to the right to hear the sentence again.
-  let swipe = null, swiped = 0;
-  $('#picture').addEventListener('touchstart', e => { swipe = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
-  $('#picture').addEventListener('touchend', e => {
-    if (!swipe || !S.awake || S.room !== 'story') return;
-    const dx = e.changedTouches[0].clientX - swipe.x, dy = e.changedTouches[0].clientY - swipe.y; swipe = null;
-    if (Math.abs(dx) < 60 || Math.abs(dx) < 1.6 * Math.abs(dy)) return;
-    swiped = Date.now(); act(dx < 0 ? 'next' : 'repeat');
-  });
-  $('#picture').onclick = () => { if (Date.now() - swiped < 500) return; const lb = $('#lightbox'); lb.querySelector('img').src = $('#picture').src; lb.hidden = false; };
+  $('#picture').onclick = () => { const lb = $('#lightbox'); lb.querySelector('img').src = $('#picture').src; lb.hidden = false; };
   $('#lightbox').onclick = () => { $('#lightbox').hidden = true; };
   $('#album').onclick = () => { if (!nudge()) $('#album').hidden = true; };
   $('#btn-jar').onclick = () => wordJar();
 
   document.addEventListener('keydown', e => {
-    if (e.target.matches('input, textarea, select') && !(e.key === 'Escape' && sheetOpen())) return;
+    if (e.target.matches('input, textarea, select')) return;
     if (e.key === 'Escape') { if (!$('#more-tray').hidden) { $('#more-tray').hidden = true; $('#btn-more').setAttribute('aria-expanded', 'false'); } else if (!$('#lightbox').hidden) $('#lightbox').hidden = true; else if (sheetOpen()) closeSheet(); else if (!$('#texts').hidden) closeTexts(); return; }
     if (sheetOpen() || e.metaKey || e.ctrlKey || e.altKey) return;
     if (!S.awake) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); wake(); } return; }
@@ -884,7 +804,7 @@ function wire() {
   });
 
   // The read-along panel always ends above the control bar.
-  const measure = () => { const r = document.documentElement.style; r.setProperty('--ctl-h', Math.round(window.innerHeight - $('#controls').getBoundingClientRect().top) + 'px'); r.setProperty('--top-h', $('#top').offsetHeight + 'px'); };
+  const measure = () => { const r = document.documentElement.style; r.setProperty('--ctl-h', $('#controls').offsetHeight + 'px'); r.setProperty('--top-h', $('#top').offsetHeight + 'px'); };
   measure(); window.addEventListener('resize', measure); const ro = new ResizeObserver(measure); ro.observe($('#controls')); ro.observe($('#top'));
 
   alive.init();
@@ -895,18 +815,6 @@ function wire() {
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden) store.sync().catch(() => {}); });
   window.addEventListener('pagehide', () => { store.sync().catch(() => {}); });
-}
-
-// The screen must not sleep in the middle of a story: a dark phone often stops the voice.
-let wakeLock = null, wakeAsking = false, wakeRefused = 0;
-async function keepAwake() {
-  const want = !document.hidden && (story.playing || S.speaking);
-  if (want && !wakeLock && !wakeAsking && navigator.wakeLock && Date.now() - wakeRefused > 30000) {
-    wakeAsking = true;
-    try { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); }
-    catch { wakeRefused = Date.now(); /* battery saver, or not allowed: the story still plays */ }
-    wakeAsking = false;
-  } else if (!want && wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
 }
 
 async function boot(again) {
@@ -925,7 +833,7 @@ async function boot(again) {
   }
 }
 
-export const ctx = { wake, awake: () => S.awake, greet: () => { if (S.awake) { hush(); greet(); } }, voice, neural, warmVoices, sounds, ambience, goPart, paintIcons, icon, story, selectJourney, refresh, toast, copy, hush, imageURL, say, setMic, updateControls, ears, understand };
+export const ctx = { greet: () => { if (S.awake) { hush(); greet(); } }, voice, neural, warmVoices, sounds, ambience, goPart, paintIcons, icon, story, selectJourney, refresh, toast, copy, hush, imageURL, say, setMic, updateControls, ears, understand };
 wire();
 initPanels(ctx);
 boot();

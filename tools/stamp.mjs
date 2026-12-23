@@ -15,7 +15,7 @@ export function stamped(html) {
     .replace(/<script type="importmap">.*?<\/script>\n?/s, '')
     .replace(/<meta name="build"[^>]*>\n?/, '')
     .replace(/(<meta name="viewport"[^>]*>\n)/, `$1<meta name="build" content="${build}">\n`)
-    .replace(/<link rel="stylesheet" href="css\/style\.css[^"]*">/, `<link rel="stylesheet" href="css/style.css?v=${hash('css/style.css')}">`)
+    .replace(/<link rel="stylesheet" href="css\/app\.css[^"]*">/, `<link rel="stylesheet" href="css/app.css?v=${hash('css/app.css')}">`)
     .replace(/<script type="module" src="(?:\.\/)?js\/app\.js[^"]*"><\/script>/, `${map}\n<script type="module" src="./js/app.js?v=${hash('js/app.js')}"></script>`);
 }
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {

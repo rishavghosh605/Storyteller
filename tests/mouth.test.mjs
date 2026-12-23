@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mouthShape, isRound, syllables, envelope } from '../docs/new/js/mouth.js';
+import { mouthShape, isRound, syllables, envelope } from '../docs/js/mouth.js';
 
 test('she is shut in silence, open in sound, round on o and u', () => {
   assert.equal(mouthShape(0.02, 'open1', false), '');

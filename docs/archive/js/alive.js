@@ -1,5 +1,5 @@
-// The small things that make Grandma look alive: uneven blinking (and, if her eyes are drawn
-// rather than painted, glances between you, the picture and her book), eyebrows on a question, a cat that looks up, and a slight
+// The small things that make Grandma look alive: uneven blinking, eyes that move between
+// you, the picture and her book, eyebrows on a question, a cat that looks up, and a slight
 // sense of depth when the pointer moves. Everything here only changes transforms and
 // class names a few times a second, so it costs almost nothing.
 const $ = s => document.querySelector(s);
@@ -35,7 +35,6 @@ function look() {
     else nextGlance = now + 2500;
   }
   if (glance && now < glanceUntil) base = glance; else glance = null;
-  if (eyes.dataset.still) return; // painted eyes: they blink, but do not wander
   const follow = base.x === 0 && base.y === 0 ? 1 : 0.2; // she follows the pointer only when she looks at you
   const x = Math.max(-3.6, Math.min(3.6, base.x + pointer.x * 3 * follow)), y = Math.max(-2.2, Math.min(3.4, base.y + pointer.y * 2.4 * follow));
   const t = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
