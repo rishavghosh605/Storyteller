@@ -547,9 +547,9 @@ function renderTexts() {
   if (cfg.study) {
     // Studying: each German line sits next to its English one.
     const [a, b] = sides;
-    const cell = (lang, k) => `<div class="tx-cell${lang === a ? ' left' : ''}" data-lang="${lang}">${k === null ? '' : line(lang, k)}</div>`;
+    const cell = (lang, ks) => `<div class="tx-cell${lang === a ? ' left' : ''}" data-lang="${lang}">${ks.map(k => line(lang, k)).join('')}</div>`;
     bodyEl.innerHTML = sides.map(lang => `<div class="tx-head">${head(lang)}</div>`).join('') +
-      M.pairRows(seq[a], seq[b]).map(([i, k]) => (i === null && k === null) ? '<div class="tx-pause"></div>' : cell(a, i) + cell(b, k)).join('');
+      M.pairRows(seq[a], seq[b], { words: seq.words, aIsGerman: a === 'de' }).map(([i, k]) => (!i.length && !k.length) ? '<div class="tx-pause"></div>' : cell(a, i) + cell(b, k)).join('');
   } else {
     bodyEl.innerHTML = sides.map(lang => `<div class="tx-col" data-lang="${lang}">${head(lang)}${
       seq[lang].map((l, k) => l ? line(lang, k) : '<p class="gap"></p>').join('')}</div>`).join('');

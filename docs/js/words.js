@@ -1,4 +1,4 @@
-import { forStudy, forEye } from './markup.js';
+import { forStudy, forEye, pairRows } from './markup.js';
 // Word meanings. First the word list that came with the sequence (it fits the context
 // and works offline), then the lists of the other sequences. If the word is in none of
 // them, the matching line of the other language is shown, so I can work it out from context.
@@ -38,6 +38,9 @@ export function matchingLine(seq, lang, i) {
   const clean = ls => (ls || []).map(l => (l ? forStudy(l) || forEye(l) : ''));
   const from = clean(seq?.[lang]), to = clean(seq?.[other]);
   if (!from[i] || !to.some(Boolean)) return '';
+  const plain = t => t.replace(/\s*\[[^\]]*\]/g, '').trim();
+  const row = pairRows(seq[lang], seq[other], { words: seq.words, aIsGerman: lang === 'de' }).find(r => r[0].includes(i));
+  if (row?.[1].length) return row[1].map(k => plain(to[k])).join(' ');
   const blocks = lines => { const out = [[]]; lines.forEach((l, k) => { if (l) out[out.length - 1].push(k); else if (out[out.length - 1].length) out.push([]); }); return out.filter(b => b.length); };
   const A = blocks(from), B = blocks(to);
   const share = (pos, len, lenTo) => (len <= 1 ? 0 : Math.round(pos * (lenTo - 1) / (len - 1)));

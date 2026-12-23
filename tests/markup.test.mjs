@@ -51,7 +51,12 @@ test('the instruction teaches the marks and asks for no sound tags', () => {
 });
 test('study rows pair line with line and keep the pauses', () => {
   const de = ['[[Ach.]]', 'Eins.', 'Zwei.', '', 'Drei.'], en = ['One.', '[[Oh.]]', 'Two.', '', 'Three.'];
-  assert.deepEqual(M.pairRows(de, en), [[1, 0], [2, 2], [null, null], [4, 4]]);
+  assert.deepEqual(M.pairRows(de, en), [[[1], [0]], [[2], [2]], [[], []], [[4], [4]]]);
+});
+test('a sentence told as two sits beside both, and the rows after it stay level', () => {
+  const de = ['Sie hat einen wilden, pechschwarzen Lockenkopf.', 'Der kennt keinen Kamm und keine Schere.', 'Ihre Augen sind sehr groß und wunderschön.', 'Auch sie sind pechschwarz.'];
+  const en = ['She has a wild head of black curls.', 'Black as pitch, they are.', 'They have never met a comb or scissors.', 'Her eyes are big and beautiful.', 'Her eyes are black as pitch too.'];
+  assert.deepEqual(M.pairRows(de, en), [[[0], [0, 1]], [[1], [2]], [[2], [3]], [[3], [4]]]);
 });
 test('a batch is checked for broken or missing marks, and lists are cleaned', () => {
   const head = '=== GRANDMA BATCH ===\njourney: x\n=== SEQUENCE 1 ===\ntitle_en: [[Oh]] a title\n';
